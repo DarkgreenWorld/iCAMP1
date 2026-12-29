@@ -1,0 +1,12 @@
+                 
+                  原版停不下来，新版给出报错 报错相同 逐位相同
+  pdist.big                                5        1        9
+  pdist.big.asbig                          2        3       10
+  pdist.p                                  5        1        9
+  taxa.binphy.big                          6        5        4
+  tree.droot                               6        4        5
+  tree.droot.path                          2        4        9
+  tree.path                                3        3        9
+  tree.path.all                           12        3        0
+[1] id     status 原版   新版  
+<0 rows> (or 0-length row.names)

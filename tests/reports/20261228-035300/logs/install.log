@@ -1,0 +1,69 @@
+* installing *source* package 'iCAMP' ...
+** this is package 'iCAMP' version '1.9.1.9001'
+** using staged installation
+** libs
+specified C++17
+using C++ compiler: 'G__~1.EXE (GCC) 14.3.0'
+using C++17
+g++  -std=gnu++17 -I"D:/ICAMP-~1/tools/R/include" -DNDEBUG  -I'D:/iCAMP-Cpp/Rlib/Rcpp/include' -I'D:/iCAMP-Cpp/Rlib/BH/include' -I'D:/iCAMP-Cpp/Rlib/bigmemory/include'   -I"D:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/include"   -fopenmp   -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c RcppExports.cpp -o RcppExports.o
+g++  -std=gnu++17 -I"D:/ICAMP-~1/tools/R/include" -DNDEBUG  -I'D:/iCAMP-Cpp/Rlib/Rcpp/include' -I'D:/iCAMP-Cpp/Rlib/BH/include' -I'D:/iCAMP-Cpp/Rlib/bigmemory/include'   -I"D:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/include"   -fopenmp   -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c exports.cpp -o exports.o
+g++  -std=gnu++17 -I"D:/ICAMP-~1/tools/R/include" -DNDEBUG  -I'D:/iCAMP-Cpp/Rlib/Rcpp/include' -I'D:/iCAMP-Cpp/Rlib/BH/include' -I'D:/iCAMP-Cpp/Rlib/bigmemory/include'   -I"D:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/include"   -fopenmp   -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c kernels.cpp -o kernels.o
+g++  -std=gnu++17 -I"D:/ICAMP-~1/tools/R/include" -DNDEBUG  -I'D:/iCAMP-Cpp/Rlib/Rcpp/include' -I'D:/iCAMP-Cpp/Rlib/BH/include' -I'D:/iCAMP-Cpp/Rlib/bigmemory/include'   -I"D:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/include"   -fopenmp   -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c tree.cpp -o tree.o
+In file included from D:/iCAMP-Cpp/Rlib/BH/include/boost/smart_ptr/shared_ptr.hpp:17,
+                 from D:/iCAMP-Cpp/Rlib/BH/include/boost/shared_ptr.hpp:17,
+                 from D:/iCAMP-Cpp/Rlib/bigmemory/include/bigmemory/BigMatrix.h:10,
+                 from D:/iCAMP-Cpp/Rlib/bigmemory/include/bigmemory/MatrixAccessor.hpp:4,
+                 from tree.cpp:4:
+D:/iCAMP-Cpp/Rlib/BH/include/boost/smart_ptr/detail/shared_count.hpp:294:33: warning: 'template<class> class std::auto_ptr' is deprecated: use 'std::unique_ptr' instead [-Wdeprecated-declarations]
+  294 |     explicit shared_count( std::auto_ptr<Y> & r ): pi_( new sp_counted_impl_p<Y>( r.get() ) )
+      |                                 ^~~~~~~~
+In file included from D:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/lib/gcc/x86_64-w64-mingw32.static.posix/14.3.0/include/c++/memory:78,
+                 from D:/iCAMP-Cpp/Rlib/BH/include/boost/smart_ptr/detail/sp_counted_impl.hpp:27,
+                 from D:/iCAMP-Cpp/Rlib/BH/include/boost/smart_ptr/detail/shared_count.hpp:23:
+D:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/lib/gcc/x86_64-w64-mingw32.static.posix/14.3.0/include/c++/bits/unique_ptr.h:59:28: note: declared here
+   59 |   template<typename> class auto_ptr;
+      |                            ^~~~~~~~
+D:/iCAMP-Cpp/Rlib/BH/include/boost/smart_ptr/shared_ptr.hpp:354:31: warning: 'template<class> class std::auto_ptr' is deprecated: use 'std::unique_ptr' instead [-Wdeprecated-declarations]
+  354 |     explicit shared_ptr( std::auto_ptr<Y> & r ): px(r.get()), pn()
+      |                               ^~~~~~~~
+D:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/lib/gcc/x86_64-w64-mingw32.static.posix/14.3.0/include/c++/bits/unique_ptr.h:59:28: note: declared here
+   59 |   template<typename> class auto_ptr;
+      |                            ^~~~~~~~
+D:/iCAMP-Cpp/Rlib/BH/include/boost/smart_ptr/shared_ptr.hpp:365:22: warning: 'template<class> class std::auto_ptr' is deprecated: use 'std::unique_ptr' instead [-Wdeprecated-declarations]
+  365 |     shared_ptr( std::auto_ptr<Y> && r ): px(r.get()), pn()
+      |                      ^~~~~~~~
+D:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/lib/gcc/x86_64-w64-mingw32.static.posix/14.3.0/include/c++/bits/unique_ptr.h:59:28: note: declared here
+   59 |   template<typename> class auto_ptr;
+      |                            ^~~~~~~~
+D:/iCAMP-Cpp/Rlib/BH/include/boost/smart_ptr/shared_ptr.hpp:423:34: warning: 'template<class> class std::auto_ptr' is deprecated: use 'std::unique_ptr' instead [-Wdeprecated-declarations]
+  423 |     shared_ptr & operator=( std::auto_ptr<Y> & r )
+      |                                  ^~~~~~~~
+D:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/lib/gcc/x86_64-w64-mingw32.static.posix/14.3.0/include/c++/bits/unique_ptr.h:59:28: note: declared here
+   59 |   template<typename> class auto_ptr;
+      |                            ^~~~~~~~
+D:/iCAMP-Cpp/Rlib/BH/include/boost/smart_ptr/shared_ptr.hpp:430:34: warning: 'template<class> class std::auto_ptr' is deprecated: use 'std::unique_ptr' instead [-Wdeprecated-declarations]
+  430 |     shared_ptr & operator=( std::auto_ptr<Y> && r )
+      |                                  ^~~~~~~~
+D:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/lib/gcc/x86_64-w64-mingw32.static.posix/14.3.0/include/c++/bits/unique_ptr.h:59:28: note: declared here
+   59 |   template<typename> class auto_ptr;
+      |                            ^~~~~~~~
+D:/iCAMP-Cpp/Rlib/BH/include/boost/smart_ptr/shared_ptr.hpp: In member function 'boost::shared_ptr<T>& boost::shared_ptr<T>::operator=(std::auto_ptr<_Up>&&)':
+D:/iCAMP-Cpp/Rlib/BH/include/boost/smart_ptr/shared_ptr.hpp:432:38: warning: 'template<class> class std::auto_ptr' is deprecated: use 'std::unique_ptr' instead [-Wdeprecated-declarations]
+  432 |         this_type( static_cast< std::auto_ptr<Y> && >( r ) ).swap( *this );
+      |                                      ^~~~~~~~
+D:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/lib/gcc/x86_64-w64-mingw32.static.posix/14.3.0/include/c++/bits/unique_ptr.h:59:28: note: declared here
+   59 |   template<typename> class auto_ptr;
+      |                            ^~~~~~~~
+g++ -shared -s -static-libgcc -o iCAMP.dll tmp.def RcppExports.o exports.o kernels.o tree.o -fopenmp -LD:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/lib/x64 -LD:/iCAMP-Cpp/tools/rtools45/x86_64-w64-mingw32.static.posix/lib -LD:/ICAMP-~1/tools/R/bin/x64 -lR
+installing to D:/iCAMP-Cpp/Rlib-new/00LOCK-iCAMP/00new/iCAMP/libs/x64
+** R
+** data
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (iCAMP)

@@ -1,0 +1,10 @@
+回退路径真实进程池：观测值正确 TRUE ，返回后进程池已关、没有留下连接 TRUE 
+一次调用里各步共用同一个进程池 TRUE ，报错后也关掉 TRUE 
+  建 1 关 1 
+  建 1 关 1 
+  建 1 关 1 
+  建 1 关 1 
+  建 2 关 2 
+  建 3 关 3 
+参数求值时嵌套调用，不留连接： TRUE TRUE TRUE TRUE TRUE TRUE 
+工作进程加载的 iCAMP： D:/iCAMP-Cpp/Rlib-new/iCAMP 

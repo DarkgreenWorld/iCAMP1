@@ -1,0 +1,46 @@
+              
+               SES 末位差 报错相同 逐位相同
+  bmntd                 0        0      100
+  bmntd.big             0        2       98
+  bNRI.bin.big          1        2       97
+  bNRIn.p               1        0       99
+  bNTI.big              0        2       98
+  bNTI.bin.big          0        1       99
+  bNTIn.p               1        0       99
+  mntdn                 0        0      100
+  NRI.p                 0        0      100
+  NTI.p                 0        0      100
+  RC.bin.bigc           0        0      100
+  RC.pc                 2        2       96
+  tree                  0        0      100
+走回退代码的用例：
+              
+               C++ 回退
+  bmntd         85   15
+  bmntd.big     64   36
+  bNRI.bin.big  98    2
+  bNRIn.p      100    0
+  bNTI.big      77   23
+  bNTI.bin.big  71   29
+  bNTIn.p       87   13
+  mntdn        100    0
+  NRI.p        100    0
+  NTI.p        100    0
+  RC.bin.bigc  100    0
+  RC.pc         98    2
+  tree          66   34
+1052 ; bmntd.big ; 报错相同 ; .v191_bmntd.big ; bmntd.big N 12 S 3 empty random null prop ; subscript out of bounds 
+1110 ; bNRI.bin.big ; 报错相同 ; .v191_bNRI.bin.big ; bNRI.bin.big N 3 S 3 singletons equal scalar  ; arguments imply differing number of rows: 0, 3 
+1125 ; RC.pc ; 报错相同 ; .v191_RC.pc ; RC.pc N 5 S 2 empty random scalar  ; incorrect number of subscripts on matrix 
+1153 ; bNTI.big ; 报错相同 ; .v191_bNTI.big .v191_bmntd.big ; bNTI.big N 12 S 12 empty random sum  ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': subscript out of bounds 
+1398 ; RC.pc ; 报错相同 ; .v191_RC.pc ; RC.pc N 5 S 2 plain random sum  ; incorrect number of subscripts on matrix 
+1541 ; RC.pc ; SES 末位差 ;  ; RC.pc N 12 S 5 singletons random scalar  ; $res$index: 2 个值，最大相对差 1.1e-16 
+1643 ; bNRI.bin.big ; 报错相同 ; .v191_bNRI.bin.big ; bNRI.bin.big N 3 S 3 singletons equal sum  ; arguments imply differing number of rows: 0, 3 
+1803 ; bNTI.big ; 报错相同 ; .v191_bNTI.big .v191_bmntd.big ; bNTI.big N 8 S 2 empty equal scalar  ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': subscript out of bounds 
+1847 ; bNRIn.p ; SES 末位差 ;  ; bNRIn.p N 12 S 12 plain ultra sum  ; $res$index: 2 个值，最大相对差 2.2e-16 
+1858 ; bmntd.big ; 报错相同 ; .v191_bmntd.big ; bmntd.big N 12 S 5 empty random null  ; subscript out of bounds 
+1955 ; bNRI.bin.big ; SES 末位差 ;  ; bNRI.bin.big N 8 S 49 single grid null  ; $res$index$3: 6 个值，最大相对差 1.1e-16 
+2004 ; bNTIn.p ; SES 末位差 ;  ; bNTIn.p N 12 S 80 singletons ultra scalar  ; $res$index: 2 个值，最大相对差 1.1e-16 
+2009 ; RC.pc ; SES 末位差 ;  ; RC.pc N 8 S 12 plain equal sum  ; $res$index: 2 个值，最大相对差 5.6e-17 
+2151 ; bNTI.bin.big ; 报错相同 ; .v191_bNTI.bin.big .v191_bmntd ; bNTI.bin.big N 5 S 4 singletons random sum  ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': incorrect number of dimensions 
+执行路径与清单一致： TRUE 

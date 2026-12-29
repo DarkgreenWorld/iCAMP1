@@ -1,0 +1,57 @@
+                    
+                     SES 末位差 报错相同 逐位相同
+  bNRI.big.cm                 0       69      102
+  bNRI.bin.cm                 0      100       71
+  bNRI.cm                     0       43      128
+  bNTI.big.cm                 0       57      114
+  bNTI.bin.cm                 0      108       63
+  bNTI.cm                     0       41      130
+  NRI.cm                      0       22      149
+  NRI.cm.big                  0       24      147
+  NTI.cm                      0       20      151
+  NTI.cm.big                  0      116       55
+  RC.bin.cm                   2       67      102
+  RC.cm                       1       51      119
+  taxa.binphy.big.cm          0       66      105
+走回退代码的用例：
+                    
+                     C++ 回退
+  bNRI.big.cm         74   97
+  bNRI.bin.cm         74   97
+  bNRI.cm             96   75
+  bNTI.big.cm         53  118
+  bNTI.bin.cm         60  111
+  bNTI.cm             76   95
+  NRI.cm             141   30
+  NRI.cm.big         132   39
+  NTI.cm             140   31
+  NTI.cm.big          30  141
+  RC.bin.cm           93   78
+  RC.cm              105   66
+  taxa.binphy.big.cm 143   28
+23003 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 9 S 4 G 2 singletons random sum all freq SES extra   | n1 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+23005 ; bNTI.big.cm ; 报错相同 ; .v191_bNTI.big.cm .v191_bmntd.big ; bNTI.big.cm N 6 S 3 G 2 plain random sum null null RC    | n1 ; undefined columns selected 
+23006 ; bNRI.bin.cm ; 报错相同 ; .v191_bNRI.bin.cm ; bNRI.bin.cm N 4 S 30 G 3 empty grid sum all null Confidence    | n1 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': non-conformable arguments 
+23007 ; bNTI.bin.cm ; 报错相同 ; .v191_bNTI.bin.cm .v191_bmntd ; bNTI.bin.cm N 12 S 12 G 2 plain grid null wide freq Confidence   special | n1 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': incorrect number of dimensions 
+23009 ; RC.bin.cm ; 报错相同 ; .v191_RC.bin.cm ; RC.bin.cm N 4 S 3 G 2 single grid sum own null Confidence    | n1 ; incorrect number of subscripts on matrix 
+23011 ; bNRI.cm ; 报错相同 ; .v191_bNRI.cm ; bNRI.cm N 9 S 30 G 1 empty grid scalar wide freq Confidence extra  special | n1 ; undefined columns selected 
+23016 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 4 S 3 G 2 empty random scalar all both RC extra   | n2 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+23019 ; bNRI.bin.cm ; 报错相同 ; .v191_bNRI.bin.cm ; bNRI.bin.cm N 6 S 12 G 3 single ultra sum wide null RC extra prop special | n2 ; length of 'dimnames' [2] not equal to array extent 
+23020 ; bNTI.bin.cm ; 报错相同 ; .v191_bNTI.bin.cm ; bNTI.bin.cm N 12 S 29 G 1 single grid null own null RC extra  special | n2 ; length of 'dimnames' [2] not equal to array extent 
+23029 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 4 S 12 G 1 plain grid scalar all both Confidence extra   | rand1 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+23031 ; bNTI.big.cm ; 报错相同 ; .v191_bNTI.big.cm .v191_bmntd.big ; bNTI.big.cm N 9 S 12 G 1 empty grid null wide both Confidence extra   | rand1 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': subscript out of bounds 
+23042 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 4 S 3 G 1 few random scalar wide both Confidence    | rand2 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+23045 ; bNRI.bin.cm ; 报错相同 ; .v191_bNRI.bin.cm ; bNRI.bin.cm N 12 S 30 G 2 plain ultra null null freq SES extra  special | rand2 ; length of 'dimnames' [2] not equal to array extent 
+23055 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 9 S 29 G 3 plain random sum wide freq RC    | df_comm ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+23056 ; bNRI.big.cm ; 报错相同 ; .v191_NTI.cm.big ; bNRI.big.cm N 6 S 5 G 2 few random scalar null null Confidence   special | df_comm ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+23061 ; RC.bin.cm ; 报错相同 ; .v191_RC.bin.cm ; RC.bin.cm N 6 S 60 G 2 single equal null own freq RC  prop  | df_comm ; all values in alpha must be > 0 
+23068 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 9 S 59 G 1 single random null wide freq SES extra   | dis_reorder ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+23081 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 9 S 3 G 3 plain random scalar own null SES  prop  | dis_asym ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+23089 ; bNRI.cm ; 报错相同 ; .v191_RC.cm ; bNRI.cm N 12 S 59 G 1 empty random null null freq RC extra  special | dis_asym ; NA in probability vector 
+23097 ; bNRI.bin.cm ; 报错相同 ; .v191_bNRI.bin.cm ; bNRI.bin.cm N 12 S 12 G 2 empty equal null null freq SES extra  special | dis_superset ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': missing value where TRUE/FALSE needed 
+23098 ; bNTI.bin.cm ; 报错相同 ; .v191_bNTI.bin.cm .v191_bmntd ; bNTI.bin.cm N 12 S 60 G 2 plain equal scalar own freq RC   special | dis_superset ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': missing value where TRUE/FALSE needed 
+23100 ; RC.bin.cm ; 报错相同 ; .v191_RC.bin.cm ; RC.bin.cm N 9 S 60 G 2 plain grid scalar all freq RC    | dis_superset ; missing values are not allowed with argument 'na.rm = FALSE' 
+23110 ; bNRI.bin.cm ; 报错相同 ; .v191_bNRI.bin.cm ; bNRI.bin.cm N 4 S 34 G 3 plain equal null wide null RC   special | dis_superset ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': missing value where TRUE/FALSE needed 
+23111 ; bNTI.bin.cm ; 报错相同 ; .v191_bNTI.bin.cm .v191_bmntd ; bNTI.bin.cm N 6 S 11 G 1 plain equal sum own both SES extra  special | dis_superset ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': missing value where TRUE/FALSE needed 
+23112 ; RC.cm ; 报错相同 ; .v191_RC.cm ; RC.cm N 9 S 60 G 2 empty equal null own freq Confidence extra   | dis_superset ; NA in probability vector 
+执行路径与清单一致： TRUE 

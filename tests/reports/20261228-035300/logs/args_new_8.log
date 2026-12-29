@@ -1,0 +1,46 @@
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': the condition has length > 1
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': the condition has length > 1
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection

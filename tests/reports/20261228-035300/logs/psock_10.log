@@ -1,0 +1,397 @@
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in if (machine == "localhost") "localhost" else getClusterOption("master",  : 
+  missing value where TRUE/FALSE needed
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+Error in makePSOCKcluster(names = spec, ...) : 
+  numeric 'names' must be >= 1
+不合法的 nworker 112 种组合，其中报错 112 种，超时 0 种，两边不同的 0 

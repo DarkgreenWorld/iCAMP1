@@ -1,0 +1,6 @@
+new large：样本 1000，物种 19999，零占 92.0%，每样本物种数中位 1599，丰度权重跨度 964649 倍
+开始前：整机 CPU 占用 0 %，空闲内存 8 GB， 2026-12-28 04:23:28 
+pdist.big                                      启动    0.0 秒，计算      2.53 秒  
+icamp.big（rand = 1000）                     启动    0.0 秒，计算   1306.58 秒  
+  bin 数 201 ，返回结果 27 MB；过程比例平均： Heterogeneous.Selection 0.005692，Homogeneous.Selection 0.06884，Dispersal.Limitation 0.3345，Homogenizing.Dispersal 0.001357，Drift.and.Others 0.5896 
+内存峰值（本进程 + 工作进程） 7391 MB，其中私有 4719 MB

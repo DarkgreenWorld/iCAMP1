@@ -1,1 +1,0 @@
-# Normalized stochasticity ratio

@@ -1,0 +1,18 @@
+# R session & IDE files
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# R package build / check artifacts
+iCAMP/src/*.o
+iCAMP/src/*.so
+iCAMP/src/*.dll
+*.Rcheck/
+tmp/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini

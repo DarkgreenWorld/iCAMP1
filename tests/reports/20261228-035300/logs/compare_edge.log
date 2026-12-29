@@ -1,0 +1,60 @@
+              
+               报错相同 逐位相同
+  bmntd               6       75
+  bmntd.big          18       63
+  bNRI.bin.big       12       69
+  bNRIn.p             6       75
+  bNTI.big           24       57
+  bNTI.bin.big       30       51
+  bNTIn.p            15       66
+  mntdn               1       80
+  NRI.p               3       78
+  NTI.p               5       76
+  RC.bin.bigc        39       42
+  RC.pc              32       49
+  tree                0       81
+走回退代码的用例：
+              
+               C++ 回退
+  bmntd         36   45
+  bmntd.big     23   58
+  bNRI.bin.big  37   44
+  bNRIn.p       41   40
+  bNTI.big      16   65
+  bNTI.bin.big  29   52
+  bNTIn.p       34   47
+  mntdn         45   36
+  NRI.p         42   39
+  NTI.p         45   36
+  RC.bin.bigc   36   45
+  RC.pc         43   38
+  tree          54   27
+3004 ; bNRIn.p ; 报错相同 ; .v191_bNRIn.p ; bNRIn.p N 3 S 3 empty random null  | n1 ; undefined columns selected 
+3005 ; bNTIn.p ; 报错相同 ; .v191_bNTIn.p .v191_bmntd ; bNTIn.p N 8 S 2 plain equal sum  | n1 ; undefined columns selected 
+3008 ; bNRI.bin.big ; 报错相同 ; .v191_bNRI.bin.big ; bNRI.bin.big N 12 S 29 singletons ultra sum  | n1 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': non-conformable arguments 
+3009 ; bNTI.bin.big ; 报错相同 ; .v191_bNTI.bin.big .v191_bmntd ; bNTI.bin.big N 3 S 29 plain random scalar prop | n1 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': incorrect number of dimensions 
+3010 ; RC.pc ; 报错相同 ; .v191_RC.pc ; RC.pc N 5 S 5 singletons ultra scalar  | n1 ; incorrect number of subscripts on matrix 
+3011 ; RC.bin.bigc ; 报错相同 ; .v191_RC.bin.bigc ; RC.bin.bigc N 8 S 12 empty equal null  | n1 ; 'x' must be an array of at least two dimensions 
+3012 ; bNTI.big ; 报错相同 ; .v191_bNTI.big .v191_bmntd.big ; bNTI.big N 3 S 11 plain equal scalar  | n1 ; undefined columns selected 
+3018 ; bNTIn.p ; 报错相同 ; .v191_RC.pc ; bNTIn.p N 8 S 3 empty grid sum  | n2 ; incorrect number of subscripts on matrix 
+3022 ; bNTI.bin.big ; 报错相同 ; .v191_bNTI.bin.big ; bNTI.bin.big N 8 S 10 few random null  | n2 ; argument of length 0 
+3025 ; bNTI.big ; 报错相同 ; .v191_bNTI.big ; bNTI.big N 8 S 10 single random null prop | n2 ; argument of length 0 
+3041 ; bmntd.big ; 报错相同 ; .v191_bmntd.big ; bmntd.big N 8 S 5 empty random null  | df_auto_names ; subscript out of bounds 
+3067 ; bmntd.big ; 报错相同 ; .v191_bmntd.big ; bmntd.big N 12 S 3 empty grid scalar  | na_comm ; Illegal column index usage in extraction.
+ 
+3074 ; bNTI.bin.big ; 报错相同 ; .v191_bNTI.bin.big .v191_bmntd ; bNTI.bin.big N 8 S 30 singletons ultra sum  | na_comm ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': missing value where TRUE/FALSE needed 
+3075 ; RC.pc ; 报错相同 ; .v191_RC.pc ; RC.pc N 5 S 12 plain grid null  | na_comm ; missing values are not allowed with argument 'na.rm = FALSE' 
+3076 ; RC.bin.bigc ; 报错相同 ; .v191_RC.bin.bigc ; RC.bin.bigc N 12 S 60 empty ultra null prop | na_comm ; missing values are not allowed with argument 'na.rm = FALSE' 
+3087 ; bNTI.bin.big ; 报错相同 ; .v191_bNTI.bin.big .v191_bmntd ; bNTI.bin.big N 12 S 12 plain random null  | na_comm ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': missing value where TRUE/FALSE needed 
+3088 ; RC.pc ; 报错相同 ; .v191_RC.pc ; RC.pc N 8 S 12 single random scalar  | na_comm ; missing values are not allowed with argument 'na.rm = FALSE' 
+3089 ; RC.bin.bigc ; 报错相同 ; .v191_RC.bin.bigc ; RC.bin.bigc N 12 S 29 empty random scalar  | na_comm ; missing values are not allowed with argument 'na.rm = FALSE' 
+3090 ; bNTI.big ; 报错相同 ; .v191_bNTI.big .v191_bmntd.big ; bNTI.big N 8 S 2 plain equal scalar  | na_comm ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': Illegal row index usage in extraction.
+ 
+3100 ; bNTI.bin.big ; 报错相同 ; .v191_bNTI.bin.big .v191_bmntd ; bNTI.bin.big N 8 S 59 empty random null  | na_comm ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': missing value where TRUE/FALSE needed 
+3101 ; RC.pc ; 报错相同 ; .v191_RC.pc ; RC.pc N 5 S 2 plain ultra sum  | na_comm ; missing values are not allowed with argument 'na.rm = FALSE' 
+3102 ; RC.bin.bigc ; 报错相同 ; .v191_RC.bin.bigc ; RC.bin.bigc N 12 S 60 plain grid null  | na_comm ; missing values are not allowed with argument 'na.rm = FALSE' 
+3103 ; bNTI.big ; 报错相同 ; .v191_bNTI.big .v191_bmntd.big ; bNTI.big N 5 S 66 empty equal sum prop | na_comm ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': Illegal row index usage in extraction.
+ 
+3106 ; bmntd.big ; 报错相同 ; .v191_bmntd.big ; bmntd.big N 5 S 12 empty random scalar prop | na_comm ; subscript out of bounds 
+3113 ; bNTI.bin.big ; 报错相同 ; .v191_bNTI.bin.big .v191_bmntd ; bNTI.bin.big N 5 S 11 plain random scalar  | na_comm ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': missing value where TRUE/FALSE needed 
+执行路径与清单一致： TRUE 

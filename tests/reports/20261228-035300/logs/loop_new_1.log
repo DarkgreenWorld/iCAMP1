@@ -1,0 +1,28 @@
+
+报错相同 逐位相同 
+      24      120 
+    f           sig w     us   dn    dir   pool          status  
+3   RC.bin.bigc SES  TRUE null FALSE FALSE               报错相同
+6   RC.bin.bigc SES FALSE null FALSE FALSE               报错相同
+9   RC.bin.bigc SES  TRUE sum  FALSE FALSE               报错相同
+12  RC.bin.bigc SES FALSE sum  FALSE FALSE               报错相同
+27  RC.bin.bigc SES  TRUE null FALSE  TRUE               报错相同
+30  RC.bin.bigc SES FALSE null FALSE  TRUE               报错相同
+33  RC.bin.bigc SES  TRUE sum  FALSE  TRUE               报错相同
+36  RC.bin.bigc SES FALSE sum  FALSE  TRUE               报错相同
+51  RC.bin.cm   SES  TRUE null FALSE FALSE 分组          报错相同
+54  RC.bin.cm   SES FALSE null FALSE FALSE 分组          报错相同
+57  RC.bin.cm   SES  TRUE sum  FALSE FALSE 分组          报错相同
+60  RC.bin.cm   SES FALSE sum  FALSE FALSE 分组          报错相同
+75  RC.bin.cm   SES  TRUE null FALSE  TRUE 分组          报错相同
+78  RC.bin.cm   SES FALSE null FALSE  TRUE 分组          报错相同
+81  RC.bin.cm   SES  TRUE sum  FALSE  TRUE 分组          报错相同
+84  RC.bin.cm   SES FALSE sum  FALSE  TRUE 分组          报错相同
+99  RC.bin.cm   SES  TRUE null FALSE FALSE 分组+给定频率 报错相同
+102 RC.bin.cm   SES FALSE null FALSE FALSE 分组+给定频率 报错相同
+105 RC.bin.cm   SES  TRUE sum  FALSE FALSE 分组+给定频率 报错相同
+108 RC.bin.cm   SES FALSE sum  FALSE FALSE 分组+给定频率 报错相同
+123 RC.bin.cm   SES  TRUE null FALSE  TRUE 分组+给定频率 报错相同
+126 RC.bin.cm   SES FALSE null FALSE  TRUE 分组+给定频率 报错相同
+129 RC.bin.cm   SES  TRUE sum  FALSE  TRUE 分组+给定频率 报错相同
+132 RC.bin.cm   SES FALSE sum  FALSE  TRUE 分组+给定频率 报错相同

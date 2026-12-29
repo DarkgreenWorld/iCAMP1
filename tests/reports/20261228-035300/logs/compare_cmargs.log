@@ -1,0 +1,44 @@
+                    
+                     SES 末位差 原版停不下来，新版给出报错 报错相同 逐位相同
+  bNRI.big.cm                 0                          0      437      439
+  bNRI.bin.cm                 0                          0      722      240
+  bNRI.cm                     0                          0      420      413
+  bNTI.big.cm                 0                          0      375      250
+  bNTI.bin.cm                 0                          0      741      244
+  bNTI.cm                     0                          0      414      442
+  icamp.cm                    1                         16      570      177
+  icamp.cm2                   1                         17      511      381
+  NRI.cm                      0                          0      379      170
+  NRI.cm.big                  0                          0      418      174
+  NTI.cm                      0                          0      367      182
+  NTI.cm.big                  0                          0      560        9
+  qpen.cm                     0                          0      271      257
+  RC.bin.cm                   0                          0      526      257
+  RC.cm                       0                          0      489      245
+  taxa.binphy.big.cm          0                          8      517      223
+其中 41 组停在创建集群那一步（nworker 不合法），由真实集群核对第 10 项另外核对
+走回退代码的用例：
+                    
+                     C++ 回退
+  bNRI.big.cm        188  688
+  bNRI.bin.cm        184  778
+  bNRI.cm            182  651
+  bNTI.big.cm         78  547
+  bNTI.bin.cm        145  840
+  bNTI.cm            184  672
+  icamp.cm           528  236
+  icamp.cm2          630  280
+  NRI.cm              81  468
+  NRI.cm.big          76  516
+  NTI.cm              81  468
+  NTI.cm.big           4  565
+  qpen.cm            383  145
+  RC.bin.cm           94  689
+  RC.cm               84  650
+  taxa.binphy.big.cm 586  162
+30002 ; bNRI.cm ; 报错相同 ; .v191_bNRI.cm ; bNRI.cm comm df_na_rn  | v 2 ; missing value where TRUE/FALSE needed 
+30003 ; bNRI.cm ; 报错相同 ; .v191_bNRI.cm ; bNRI.cm comm df_int_rn  | v 0 ; non-numeric argument to binary operator 
+30007 ; bNRI.cm ; 报错相同 ; .v191_bNRI.cm ; bNRI.cm comm chr  | v 1 ; 'x' must be numeric or complex 
+30009 ; bNRI.cm ; 报错相同 ; .v191_bNRI.cm ; bNRI.cm comm na  | v 0 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': missing value where TRUE/FALSE needed 
+30018 ; bNRI.cm ; 报错相同 ; .v191_bNRI.cm ; bNRI.cm comm no_row  | v 0 ; $ operator is invalid for atomic vectors 
+执行路径与清单一致： TRUE 

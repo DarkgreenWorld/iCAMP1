@@ -1,0 +1,77 @@
+                 
+                  两边都没算完，不能比较 原版停不下来，新版给出报错 报错相同
+  bmntd                                0                          0      220
+  bmntd.big                            0                          0      235
+  bNRI.bin.big                         1                          0      421
+  bNRIn.p                              1                          0      300
+  bNTI.big                             0                          0      353
+  bNTI.bin.big                         1                          0      435
+  bNTIn.p                              0                          0      313
+  dist.bin.3col                        0                          0      141
+  icamp.big                            0                         18      365
+  maxbigm                              0                          0      208
+  mntdn                                0                          0      205
+  NRI.p                                1                          0      293
+  NTI.p                                1                          0      289
+  pdist.big                            0                         14      267
+  pdist.p                              0                         17      190
+  qp.bin.js                            0                          0      259
+  RC.bin.bigc                          0                          0      434
+  RC.pc                                0                          0      396
+  taxa.binphy.big                      0                         25      216
+  tree.droot                           0                         33      163
+  tree.path                            0                         43      133
+                 
+                  逐位相同
+  bmntd                210
+  bmntd.big            198
+  bNRI.bin.big         342
+  bNRIn.p              334
+  bNTI.big             183
+  bNTI.bin.big         351
+  bNTIn.p              342
+  dist.bin.3col         74
+  icamp.big            329
+  maxbigm               49
+  mntdn                160
+  NRI.p                165
+  NTI.p                169
+  pdist.big            193
+  pdist.p              106
+  qp.bin.js            131
+  RC.bin.bigc          236
+  RC.pc                222
+  taxa.binphy.big      210
+  tree.droot            94
+  tree.path            118
+其中 79 组停在创建集群那一步（nworker 不合法），由真实集群核对第 10 项另外核对
+走回退代码的用例：
+                 
+                  C++ 回退
+  bmntd            56  374
+  bmntd.big        43  390
+  bNRI.bin.big    146  618
+  bNRIn.p         120  515
+  bNTI.big         67  469
+  bNTI.bin.big     94  693
+  bNTIn.p         107  548
+  dist.bin.3col    39  176
+  icamp.big       393  319
+  maxbigm          18  239
+  mntdn            56  309
+  NRI.p            74  385
+  NTI.p            72  387
+  pdist.big        89  385
+  pdist.p          36  277
+  qp.bin.js        92  298
+  RC.bin.bigc     112  558
+  RC.pc            99  519
+  taxa.binphy.big 163  288
+  tree.droot       29  261
+  tree.path        32  262
+6001 ; bNRIn.p ; 报错相同 ; .v191_bNRIn.p ; bNRIn.p comm df_dup_rn  | v 1 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': duplicate row.names: s1 
+6002 ; bNRIn.p ; 报错相同 ; .v191_bNRIn.p ; bNRIn.p comm df_na_rn  | v 2 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': row names contain missing values 
+6003 ; bNRIn.p ; 报错相同 ; .v191_bNRIn.p ; bNRIn.p comm df_int_rn  | v 0 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': duplicate row.names: 1 
+6007 ; bNRIn.p ; 报错相同 ; .v191_bNRIn.p ; bNRIn.p comm chr  | v 1 ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': 'x' must be numeric or complex 
+6017 ; bNRIn.p ; 报错相同 ; .v191_bNRIn.p ; bNRIn.p comm one_col  | v 2 ; argument must be coercible to non-negative integer 
+执行路径与清单一致： TRUE 

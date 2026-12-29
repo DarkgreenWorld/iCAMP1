@@ -1,0 +1,3 @@
+原版: one node produced an error: length of 'dimnames' [2] not equal to array extent 
+新版: one node produced an error: length of 'dimnames' [2] not equal to array extent 
+报错相同: TRUE 

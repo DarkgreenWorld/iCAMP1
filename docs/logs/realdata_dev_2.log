@@ -1,0 +1,10 @@
+样本 91 OTU 28644 树叶 28644 有根 FALSE 
+谱系距离 pdist.big           15.7 秒
+中点定根 midpoint.root.big      6.9 秒
+[1] "1.034066 mins"
+icamp.big（rand=1000）         62.1 秒
+峰值工作集 / 私有内存 (MB): 5843.40625 520.484375 
+
+real	1m32.232s
+user	0m0.000s
+sys	0m0.046s

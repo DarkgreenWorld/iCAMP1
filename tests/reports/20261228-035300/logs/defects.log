@@ -1,0 +1,65 @@
+1                    原版:  0.066667  1.26667
+                     默认:  0.066667  1.26667
+                     修正:  0  1
+                     默认等于原版 TRUE，修正后有变化 TRUE
+2                    原版: SES -99 bNRI 0
+                     默认: SES -99 bNRI 0
+                     修正: SES -99 bNRI -99
+                     默认等于原版 TRUE，修正后有变化 TRUE
+3                    原版: 报错: object 'sig.nti' not found
+                     默认: 报错: object 'sig.nti' not found
+                     修正: SES -99 bNTI -99
+                     默认等于原版 TRUE，修正后有变化 TRUE
+5                    原版: bin1 0.818182 bin2 0.818182
+                     默认: bin1 0.818182 bin2 0.818182
+                     修正: bin1 0 bin2 0
+                     默认等于原版 TRUE，修正后有变化 TRUE
+6.bNRI.bin.big.jump  原版: 报错: error in evaluating the argument 'x' in selecting a method for fun
+                     默认: 报错: error in evaluating the argument 'x' in selecting a method for fun
+                     修正: (大对象)
+                     默认等于原版 TRUE，修正后有变化 TRUE
+6.bNRI.bin.big.char  原版: (大对象)
+                     默认: (大对象)
+                     修正: (大对象)
+                     默认等于原版 TRUE，修正后有变化 FALSE
+6.bNTI.bin.big.jump  原版: 报错: error in evaluating the argument 'x' in selecting a method for fun
+                     默认: 报错: error in evaluating the argument 'x' in selecting a method for fun
+                     修正: (大对象)
+                     默认等于原版 TRUE，修正后有变化 TRUE
+6.bNTI.bin.big.char  原版: (大对象)
+                     默认: (大对象)
+                     修正: (大对象)
+                     默认等于原版 TRUE，修正后有变化 FALSE
+7                    原版: 严格bin数 4 合并后bin数 2 A与G同bin 1
+                     默认: 严格bin数 4 合并后bin数 2 A与G同bin 1
+                     修正: 严格bin数 4 合并后bin数 3 A与G同bin 0
+                     默认等于原版 TRUE，修正后有变化 TRUE
+8                    原版: NRI -0.98,-0.9,-0.9 | NTI -0.6667,0.6667,0.6667
+                     默认: NRI -0.98,-0.9,-0.9 | NTI -0.6667,0.6667,0.6667
+                     修正: NRI -0.6667,0.6667,0.6667 | NTI -0.6667,0.6667,0.6667
+                     默认等于原版 TRUE，修正后有变化 TRUE
+9                    原版: mean 0.003375 se 0.000189609
+                     默认: mean 0.00368 se 0.000202715
+                     修正: mean 0.01769 se 0.000989426
+                     默认等于原版 FALSE，修正后有变化 TRUE
+12                   原版: 报错: object 'rm.absum' not found
+                     默认: 报错: object 'rm.absum' not found
+                     修正: (大对象)
+                     默认等于原版 TRUE，修正后有变化 TRUE
+16                   原版: 报错: attempt to select less than one element in integerOneIndex
+                     默认: 报错: attempt to select less than one element in integerOneIndex
+                     修正: (大对象)
+                     默认等于原版 TRUE，修正后有变化 TRUE
+13                   原版: NRI 1,2,3,4,5,6,7,8 | NTI s1,s2,s3,s4,s5,s6,s7,s8
+                     默认: NRI 1,2,3,4,5,6,7,8 | NTI s1,s2,s3,s4,s5,s6,s7,s8
+                     修正: NRI s1,s2,s3,s4,s5,s6,s7,s8 | NTI s1,s2,s3,s4,s5,s6,s7,s8
+                     默认等于原版 TRUE，修正后有变化 TRUE
+15                   原版: 报错: object 'special.ses' not found
+                     默认: 报错: object 'special.ses' not found
+                     修正: (大对象)
+                     默认等于原版 TRUE，修正后有变化 TRUE
+4 : 随机样例 12 个，默认等于原版 12 个，开修正后结果变化 3 个
+7b : 随机样例 10 个，默认等于原版 10 个，开修正后结果变化 0 个
+10 : 随机样例 12 个，默认等于原版 12 个，开修正后结果变化 12 个
+修正后等于预期值： 1 是，2 是，3 是，4 是，5 是，6 是，7 是，8 是，9 是，10 是，12 是，13 是，15 是，16 是 
+判定（默认与原版一致，包括报错内容；打开修正后不报错，且等于预期值）： 通过 

@@ -1,0 +1,17 @@
+// 只用于检查：new 出来的内存前后各放 32 字节哨兵，释放时核对；新内存填 0xCD，释放后填 0xDD
+#include <cstdlib>
+#include <cstring>
+#include <cstdio>
+#include <new>
+static const size_t H = 32;
+void* operator new(size_t n) { char* p = (char*) std::malloc(n + 2 * H); if (!p) throw std::bad_alloc(); std::memcpy(p, &n, 8); std::memset(p + 8, 0xFD, H - 8); std::memset(p + H, 0xCD, n); std::memset(p + H + n, 0xFD, H); return p + H; }
+static void drop(void* q) { if (!q) return; char* p = (char*) q - H; size_t n; std::memcpy(&n, p, 8);
+  bool ok = true; for (size_t i = 8; i < H; ++i) ok = ok && (unsigned char) p[i] == 0xFD; if (ok) for (size_t i = 0; i < H; ++i) ok = ok && (unsigned char) p[H + n + i] == 0xFD;
+  if (!ok) { std::fprintf(stderr, "HEAP GUARD: write outside a block of %llu bytes\n", (unsigned long long) n); std::fflush(stderr); std::abort(); }
+  std::memset(q, 0xDD, n); std::free(p); }
+void operator delete(void* q) noexcept { drop(q); }
+void operator delete(void* q, size_t) noexcept { drop(q); }
+void* operator new[](size_t n) { return operator new(n); }
+void operator delete[](void* q) noexcept { drop(q); }
+void operator delete[](void* q, size_t) noexcept { drop(q); }
+static int self_test = [] { if (std::getenv("GUARD_SELF_TEST")) { char* p = new char[10]; volatile int k = 12; p[k] = 1; delete[] p; } return 0; }();

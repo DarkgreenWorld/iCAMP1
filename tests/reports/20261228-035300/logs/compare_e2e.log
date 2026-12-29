@@ -1,0 +1,16 @@
+           
+            报错相同 逐位相同
+  icamp.big        9       16
+走回退代码的用例：
+           
+            C++ 回退
+  icamp.big  18    7
+15 ; icamp.big ; 报错相同 ;  ; bin.size.limit 5 ds 8 omit.option no ; attempt to select less than one element in integerOneIndex 
+19 ; icamp.big ; 报错相同 ; .v191_taxa.binphy.big ; bin.size.limit 80 ; attempt to select less than one element in get1index 
+16 ; icamp.big ; 报错相同 ;  ; bin.size.limit 5 ds 8 omit.option omit ; object 'rm.absum' not found 
+20 ; icamp.big ; 报错相同 ;  ; bin.size.limit 1 ds 1 ; attempt to select less than one element in integerOneIndex 
+24 ; icamp.big ; 报错相同 ; .v191_pdist.big ; bin.size.limit 5 nworker localhost,localhost ; non-numeric argument to binary operator 
+17 ; icamp.big ; 报错相同 ;  ; bin.size.limit 5 ds 8 omit.option test ; object 'omit.out' not found 
+21 ; icamp.big ; 报错相同 ; .v191_RC.bin.bigc ; bin.size.limit 5 sig.index SES N.forloop 3 ; object 'BC.rdl' not found 
+14 ; icamp.big ; 报错相同 ; .v191_dist.bin.3col ; bin.size.limit 40 sig.index RC phylo.metric both ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': subscript out of bounds 
+18 ; icamp.big ; 报错相同 ; .v191_bNRI.bin.big ; bin.size.limit 30 phylo.rand.scale across.all taxa.rand.scale across.all ; error in evaluating the argument 'x' in selecting a method for function 'ncol': subscript out of bounds 

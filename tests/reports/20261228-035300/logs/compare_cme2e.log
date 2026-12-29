@@ -1,0 +1,24 @@
+           
+            SES 末位差 报错相同 逐位相同
+  icamp.cm           1        9       12
+  icamp.cm2          1        2        4
+  qpen.cm            0        0        7
+走回退代码的用例：
+           
+            C++ 回退
+  icamp.cm   19    3
+  icamp.cm2   7    0
+  qpen.cm     6    1
+105 ; icamp.cm ; SES 末位差 ;  ; bin.size.limit 5 meta.group data.frame sig.index SES correct.special FALSE phylo.rand.scale both taxa.rand.scale both phylo.metric both ; $res$detail$SigBCi$SESbrayi.bin2: 1 个值，最大相对差 1.1e-16 
+113 ; icamp.cm ; 报错相同 ;  ; bin.size.limit 8 unit.sum NULL sig.index SES.RC meta.group data.frame phylo.rand.scale both taxa.rand.scale both phylo.metric both ; length of 'dimnames' [2] not equal to array extent 
+121 ; icamp.cm ; 报错相同 ; .v191_pdist.big ; bin.size.limit 5 nworker localhost,localhost meta.group data.frame ; non-numeric argument to binary operator 
+125 ; icamp.cm2 ; 报错相同 ;  ; bin.size.limit 5 meta.group.phy data.frame meta.group.tax data.frame meta.frequency.phy matrix meta.ab.phy matrix meta.frequency.tax matrix meta.ab.tax matrix detail.null TRUE phylo.rand.scale both taxa.rand.scale both phylo.metric both ; length of 'dimnames' [2] not equal to array extent 
+114 ; icamp.cm ; 报错相同 ;  ; bin.size.limit 8 unit.sum NULL sig.index RC d.cut.method maxdroot meta.group data.frame ; length of 'dimnames' [2] not equal to array extent 
+118 ; icamp.cm ; 报错相同 ; .v191_bNRI.bin.cm ; bin.size.limit 30 phylo.rand.scale across.all meta.group data.frame ; error in evaluating the argument 'x' in selecting a method for function 'ncol': subscript out of bounds 
+126 ; icamp.cm2 ; SES 末位差 ;  ; bin.size.limit 5 meta.group.phy data.frame meta.group.tax data.frame sig.index SES special.method both phylo.rand.scale both taxa.rand.scale both phylo.metric both ; $res$detail$SigbMPDi$bNRIi.bin1: 1 个值，最大相对差 6.9e-18 
+111 ; icamp.cm ; 报错相同 ;  ; bin.size.limit 12 ds 0.5 meta.group data.frame phylo.rand.scale both taxa.rand.scale both phylo.metric both ; length of 'dimnames' [2] not equal to array extent 
+119 ; icamp.cm ; 报错相同 ;  ; bin.size.limit 5 ds 8 omit.option omit meta.group data.frame ; 'names' attribute [6] must be the same length as the vector [2] 
+112 ; icamp.cm ; 报错相同 ;  ; bin.size.limit 10 sig.index SES.RC phylo.metric both meta.group data.frame ; length of 'dimnames' [2] not equal to array extent 
+116 ; icamp.cm ; 报错相同 ;  ; bin.size.limit 8 omit.option omit ds 1 meta.group data.frame ; missing value where TRUE/FALSE needed 
+120 ; icamp.cm ; 报错相同 ; .v191_RC.bin.cm ; bin.size.limit 5 sig.index SES N.forloop 3 meta.group data.frame ; object 'BC.rdl' not found 
+128 ; icamp.cm2 ; 报错相同 ;  ; bin.size.limit 10 meta.group.phy data.frame meta.group.tax data.frame sig.index RC phylo.metric bMNTD ; length of 'dimnames' [2] not equal to array extent 

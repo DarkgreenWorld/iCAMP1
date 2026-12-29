@@ -1,0 +1,17 @@
+           
+            逐位相同
+  bmntd           16
+  bmntd.big       16
+  bNTI.big        16
+  bNTIn.p         16
+  mntdn            8
+  NTI.p            8
+走回退代码的用例：
+           
+            C++
+  bmntd      16
+  bmntd.big  16
+  bNTI.big   16
+  bNTIn.p    16
+  mntdn       8
+  NTI.p       8

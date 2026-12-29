@@ -1,0 +1,6 @@
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1

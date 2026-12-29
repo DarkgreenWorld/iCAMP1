@@ -1,0 +1,8 @@
+{
+  "generated": "2026-12-27 15:43:42 +0700",
+  "package": "iCAMP",
+  "version": "1.9.1",
+  "R": "R version 4.6.2 (2026-10-29 ucrt)",
+  "source": "bundle/iCAMP_Cpp_Rewrite_Bundle/source_code/iCAMP_v1.9.1（与 CRAN iCAMP_1.9.1 一致，未修改）",
+  "note": "对照进程只把 parallel::makeCluster/parLapply 等换成同进程替身、把 gc() 换成空操作，iCAMP 代码未动；替身与真实 PSOCK 逐位一致由 psock_check.R 核对"
+}

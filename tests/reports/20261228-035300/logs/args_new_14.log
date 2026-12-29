@@ -1,0 +1,28 @@
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  这个参数一求值就报错

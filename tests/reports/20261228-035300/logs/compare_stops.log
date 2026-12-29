@@ -1,0 +1,36 @@
+              
+               报错相同 逐位相同
+  bmntd               0       40
+  bmntd.big           0       40
+  bNRI.bin.big       28       12
+  bNRIn.p            18       22
+  bNTI.big           15       25
+  bNTI.bin.big       23       17
+  bNTIn.p            16       24
+  mntdn               0       40
+  NRI.p               8       32
+  NTI.p               5       35
+  RC.bin.bigc        10       30
+  RC.pc              13       27
+其中 12 组停在创建集群那一步（nworker 不合法），由真实集群核对第 10 项另外核对
+走回退代码的用例：
+              
+               C++ 回退
+  bmntd         35    5
+  bmntd.big     34    6
+  bNRI.bin.big  12   28
+  bNRIn.p       21   19
+  bNTI.big      21   19
+  bNTI.bin.big   8   32
+  bNTIn.p       17   23
+  mntdn         40    0
+  NRI.p         27   13
+  NTI.p         34    6
+  RC.bin.bigc   27   13
+  RC.pc         25   15
+5015 ; bNRI.bin.big ; 报错相同 ; .v191_bNRI.bin.big ; bNRI.bin.big N 2 S 10 RC special detail | same ; argument of length 0 
+5016 ; RC.pc ; 报错相同 ; .v191_RC.pc ; RC.pc N 3 S 2 Confidence   | same ; 'x' must be an array of at least two dimensions 
+5018 ; bNTI.big ; 报错相同 ; .v191_bNTI.big ; bNTI.big N 2 S 8   detail | same ; argument of length 0 
+5022 ; bNTIn.p ; 报错相同 ; .v191_RC.pc ; bNTIn.p N 4 S 12 SES special  | same ; incorrect number of subscripts on matrix 
+5027 ; bNRI.bin.big ; 报错相同 ; .v191_bNRI.bin.big ; bNRI.bin.big N 2 S 12 Confidence special detail | diff ; argument of length 0 
+执行路径与清单一致： TRUE 

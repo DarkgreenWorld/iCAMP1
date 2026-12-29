@@ -1,1 +1,0 @@
-# Neutral taxa percentage results

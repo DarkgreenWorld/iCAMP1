@@ -1,0 +1,15 @@
+
+loop 模式：结构相同、取值合理，数值由 loop_case.R 对拍 
+                                                     2 
+                                            SES 末位差 
+                                                     1 
+                                              逐位相同 
+                                                    59 
+   f           status                                                 info   
+8  bNRI.bin.cm SES 末位差                                             对象 11
+54 RC.bin.bigc loop 模式：结构相同、取值合理，数值由 loop_case.R 对拍 对象 5 
+55 RC.bin.cm   loop 模式：结构相同、取值合理，数值由 loop_case.R 对拍 对象 6 
+   sec   detail                                           
+8  0.3 0 $obj$bNRIbins$index$2: 2 个值，最大相对差 1.3e-16
+54 0.2 0                                                  
+55 0.2 0                                                  

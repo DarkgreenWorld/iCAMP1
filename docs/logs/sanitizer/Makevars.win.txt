@@ -1,0 +1,3 @@
+CXX_STD = CXX17
+PKG_CXXFLAGS = $(SHLIB_OPENMP_CXXFLAGS) -ffp-contract=off -fsanitize=undefined,float-divide-by-zero,float-cast-overflow -fsanitize-undefined-trap-on-error -fno-sanitize=float-divide-by-zero -D_GLIBCXX_ASSERTIONS -fstack-protector-all -g
+PKG_LIBS = $(SHLIB_OPENMP_CXXFLAGS) -lssp

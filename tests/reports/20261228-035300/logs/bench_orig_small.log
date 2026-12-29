@@ -1,0 +1,8 @@
+orig small：样本 24，物种 100，零占 51.2%，每样本物种数中位 49，丰度权重跨度 16053 倍
+开始前：整机 CPU 占用 1 %，空闲内存 8.3 GB， 2026-12-28 04:11:55 
+pdist.big                                      启动    0.8 秒，计算      5.34 秒  
+icamp.big（rand = 1000）                     启动    1.7 秒，计算    150.32 秒  
+  bin 数 3 ，返回结果 0 MB；过程比例平均： Heterogeneous.Selection 0.0009532，Homogeneous.Selection 0，Dispersal.Limitation 0.5228，Homogenizing.Dispersal 0.0003209，Drift.and.Others 0.4759 
+icamp.cm（2 个元群落，rand = 1000）     启动    1.7 秒，计算    150.65 秒  
+  bin 数 3 ，返回结果 0 MB；过程比例平均： Heterogeneous.Selection 0.0007377，Homogeneous.Selection 0.02975，Dispersal.Limitation 0.445，Homogenizing.Dispersal 0.00535，Drift.and.Others 0.5191 
+内存峰值（本进程 + 工作进程） 1143 MB，其中私有 1287 MB

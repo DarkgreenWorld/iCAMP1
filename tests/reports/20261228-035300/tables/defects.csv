@@ -1,0 +1,50 @@
+"id","原版","新版默认","新版修正","默认等于原版","修正后有变化"
+"1"," 0.066667  1.26667"," 0.066667  1.26667"," 0  1",TRUE,TRUE
+"2","SES -99 bNRI 0","SES -99 bNRI 0","SES -99 bNRI -99",TRUE,TRUE
+"3","报错: object 'sig.nti' not found","报错: object 'sig.nti' not found","SES -99 bNTI -99",TRUE,TRUE
+"4.1","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"10.1","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"4.2","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"10.2","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"4.3","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"10.3","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"4.4","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"10.4","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"4.5","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"10.5","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"4.6","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"10.6","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"4.7","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"10.7","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"4.8","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"10.8","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"4.9","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"10.9","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"4.10","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"10.10","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"4.11","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"10.11","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"4.12","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"10.12","(大对象)","(大对象)","(大对象)",TRUE,TRUE
+"5","bin1 0.818182 bin2 0.818182","bin1 0.818182 bin2 0.818182","bin1 0 bin2 0",TRUE,TRUE
+"6.bNRI.bin.big.jump","报错: error in evaluating the argument 'x' in selecting a method for fun","报错: error in evaluating the argument 'x' in selecting a method for fun","(大对象)",TRUE,TRUE
+"6.bNRI.bin.big.char","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"6.bNTI.bin.big.jump","报错: error in evaluating the argument 'x' in selecting a method for fun","报错: error in evaluating the argument 'x' in selecting a method for fun","(大对象)",TRUE,TRUE
+"6.bNTI.bin.big.char","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"7","严格bin数 4 合并后bin数 2 A与G同bin 1","严格bin数 4 合并后bin数 2 A与G同bin 1","严格bin数 4 合并后bin数 3 A与G同bin 0",TRUE,TRUE
+"7b.1","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"7b.2","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"7b.3","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"7b.4","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"7b.5","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"7b.6","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"7b.7","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"7b.8","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"7b.9","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"7b.10","(大对象)","(大对象)","(大对象)",TRUE,FALSE
+"8","NRI -0.98,-0.9,-0.9 | NTI -0.6667,0.6667,0.6667","NRI -0.98,-0.9,-0.9 | NTI -0.6667,0.6667,0.6667","NRI -0.6667,0.6667,0.6667 | NTI -0.6667,0.6667,0.6667",TRUE,TRUE
+"9","mean 0.003375 se 0.000189609","mean 0.00368 se 0.000202715","mean 0.01769 se 0.000989426",FALSE,TRUE
+"12","报错: object 'rm.absum' not found","报错: object 'rm.absum' not found","(大对象)",TRUE,TRUE
+"16","报错: attempt to select less than one element in integerOneIndex","报错: attempt to select less than one element in integerOneIndex","(大对象)",TRUE,TRUE
+"13","NRI 1,2,3,4,5,6,7,8 | NTI s1,s2,s3,s4,s5,s6,s7,s8","NRI 1,2,3,4,5,6,7,8 | NTI s1,s2,s3,s4,s5,s6,s7,s8","NRI s1,s2,s3,s4,s5,s6,s7,s8 | NTI s1,s2,s3,s4,s5,s6,s7,s8",TRUE,TRUE
+"15","报错: object 'special.ses' not found","报错: object 'special.ses' not found","(大对象)",TRUE,TRUE

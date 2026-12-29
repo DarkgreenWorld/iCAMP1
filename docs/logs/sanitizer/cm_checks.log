@@ -1,0 +1,111 @@
+[通过] bNRI.cm：随机值 = 按池抽样后用 R 重算（own）
+[通过] bNRI.bin.cm（FALSE）：每个 bin 的随机值都用对了距离（own）
+[通过] bNRI.bin.cm（默认）：保留原版距离错位的行为，与正确值不同
+[通过] bNRI.cm：随机值 = 按池抽样后用 R 重算（wide）
+[通过] bNRI.bin.cm（FALSE）：每个 bin 的随机值都用对了距离（wide）
+[通过] bNTI.cm：随机值 = 按池抽样后用 R 重算（own）
+[通过] bNTI.bin.cm（FALSE）：每个 bin 的随机值都用对了距离（own）
+[通过] bNTI.bin.cm（默认）：保留原版距离错位的行为，与正确值不同
+[通过] bNTI.cm：随机值 = 按池抽样后用 R 重算（wide）
+[通过] bNTI.bin.cm（FALSE）：每个 bin 的随机值都用对了距离（wide）
+  p 值： 有序三元组 0.616 全抽 0.726 两组独立 0.818 相邻两次独立 0.297 
+[通过] 物种池抽样：不放回、等概率、组间与次间独立（p > 0.001 / 4）
+  p 值： 0.196 0.968 0.436 
+[通过] RC.cm：各样本按自己元群落的频率和丰度抽（对照 R 原写法，p > 0.001 / 3）
+[通过] RC.bin.cm：两个 bin 的值相加 = RC.cm（同一个种子，同一批群落）
+[通过] bNRI.cm：走 C++，nworker = 2 与 8 逐比特一致，主机名向量与线程数 2 一致
+[通过] bNTI.cm：走 C++，nworker = 2 与 8 逐比特一致，主机名向量与线程数 2 一致
+[通过] NTI.cm：走 C++，nworker = 2 与 8 逐比特一致，主机名向量与线程数 2 一致
+[通过] NRI.cm：走 C++，nworker = 2 与 8 逐比特一致，主机名向量与线程数 2 一致
+[通过] NTI.cm.big：走 C++，nworker = 2 与 8 逐比特一致，主机名向量与线程数 2 一致
+[通过] NRI.cm.big：走 C++，nworker = 2 与 8 逐比特一致，主机名向量与线程数 2 一致
+[通过] bNRI.big.cm：走 C++，nworker = 2 与 8 逐比特一致，主机名向量与线程数 2 一致
+[通过] bNTI.big.cm：走 C++，nworker = 2 与 8 逐比特一致，主机名向量与线程数 2 一致
+[通过] bNRI.bin.cm：走 C++，nworker = 2 与 8 逐比特一致，主机名向量与线程数 2 一致
+[通过] bNTI.bin.cm：走 C++，nworker = 2 与 8 逐比特一致，主机名向量与线程数 2 一致
+[通过] RC.cm：走 C++，nworker = 2 与 8 逐比特一致，主机名向量与线程数 2 一致
+[通过] RC.bin.cm：走 C++，nworker = 2 与 8 逐比特一致，主机名向量与线程数 2 一致
+[通过] 特殊修正里用到的 NRI / NTI / RC 也不走原版代码
+[通过] 只有一个 bin：默认同原版报错，FALSE 能算，且等于 bNRI.cm
+  默认： 2 nodes produced errors; first error: length of 'dimnames' [2] not equal to array extent 
+[通过] bNRI.bin.cm：池里的物种没抽全，默认同原版报错，FALSE 能算
+  默认： 2 nodes produced errors; first error: length of 'dimnames' [2] not equal to array extent 
+[通过] bNTI.bin.cm：池里的物种没抽全，默认同原版报错，FALSE 能算
+  默认： object 'sig.nti' not found 
+[通过] bNTI.cm(sig.index = "bNTI")：默认同原版报错，FALSE 与 "SES" 相同，且真有特殊值
+  默认： object 'res.n' not found 
+[通过] bNTI.bin.cm(sig.index = "bNTI")：默认同原版报错，FALSE 与 "SES" 相同，且真有特殊值
+[通过] metaset(comm = NULL)、taxa.binphy.big.cm 少于 6 个严格 bin：默认报错，FALSE 能算
+[通过] icamp.cm：树上有群落里没出现的物种，默认同原版报错，FALSE 能算
+[通过] 只有一个元群落、池 = 出现过的物种：icamp.cm 与 icamp.big 分箱相同、过程比例合计为 1
+[通过] bNTI.bin.cm 不加权（FALSE）：随机值用对了距离
+[通过] bNTI.bin.cm 不加权（FALSE）：随机值用对了距离，bin 编号不是 1..n 也能算
+[通过] bNTI.big.cm 不给 meta.spool：默认同原版（不分元群落），FALSE 各用本组出现过的物种
+[通过] bNTI.big.cm 每组只有一个物种（FALSE）：随机化不改变任何值
+[通过] RC.cm、RC.bin.cm、RC.pc：权重乘 2^1010 或 2^-1010，结果逐位不变
+  频率 0.55925 
+[通过] RC.cm：权重接近数值上限时概率仍然正确（目标 9/16）
+  默认： alpha must be a vector or a matrix 
+[通过] RC.cm 用 Dirichlet、meta.ab 是数据框：默认同原版报错，FALSE 与给矩阵相同
+[通过] NRI.cm、bNRI.cm：在观测值那一步的警告处中止时，还没有动用随机数
+Warning messages:
+1: 'memory.limit()' is no longer supported 
+2: 'memory.limit()' is no longer supported 
+[通过] icamp.big：没有小 bin 时默认报错，FALSE 能算，返回的分箱明细就是实际用的分箱
+[通过] icamp.big：两个样本、四个 bin，默认报错，FALSE 能算
+[通过] icamp.cm：没有小 bin 时默认报错，FALSE 能算，返回的分箱明细就是实际用的分箱
+[通过] icamp.cm：两个样本、四个 bin，默认报错，FALSE 能算
+[通过] icamp.cm：有一个 bin 的物种全都没出现，默认报错，FALSE 能算
+[通过] icamp.cm：省略小 bin、小 bin 里有没出现的物种，默认报错，FALSE 能算
+[通过] icamp.cm2：没有小 bin 时默认报错，FALSE 能算，返回的分箱明细就是实际用的分箱
+[通过] icamp.cm2：两个样本、四个 bin，默认报错，FALSE 能算
+[通过] icamp.cm2：有一个 bin 的物种全都没出现，默认报错，FALSE 能算
+[通过] icamp.cm2：省略小 bin、小 bin 里有没出现的物种，默认报错，FALSE 能算
+   1 1 1 
+   1 1 1 
+   0.5025 0.51 0.52 
+   0.525 0.475 0.535 
+   1 1 1 
+   1 1 1 
+[通过] RC.cm、RC.bin.cm：权重等于最大浮点数时与原版一致，FALSE 也能算（频率、丰度、Dirichlet）
+  频率 0.444 0.44275 0.44745 0.4378 
+[通过] RC.cm、RC.bin.cm：权重大小相差 1e327 倍，常见物种之间的比例仍然正确（1:2）
+  频率 0.49075 0.48825 0.449 0.57325 
+[通过] RC.cm：权重总和超出浮点数上限，默认与原版同分布，FALSE 按比例抽（1:2）
+[通过] bNTI.bin.cm（FALSE）：exclude.conspecifics = TRUE 时，观测值和随机值用的都是物种自己的距离，加不加权都对
+[通过] bNTI.bin.cm（FALSE）：不加权、排除同种时，元群落的频率表、没出现的物种都不影响计算
+[通过] bNTI.bin.cm、bNRI.bin.cm（FALSE）：多一个 unit.sum = 0 的空样本，其余样本的随机值不变；加不加权都对
+[通过] bNTI.big.cm（FALSE）：有空样本、不给 meta.spool 时，各组也只抽自己的物种
+[通过] metaset(comm = NULL)：只有一个物种时，FALSE 也能算
+[通过] icamp.cm：只有一个物种的 bin 整个没出现，默认报错，FALSE 能算
+[通过] icamp.cm2：只有一个物种的 bin 整个没出现，默认报错，FALSE 能算
+  频率 0.42265 理论 0.4296875 
+[通过] RC.cm（FALSE）：极小的丰度与接近上限的丰度放在一起，比例仍然正确；Dirichlet 不会卡住
+  频率 0.67065 
+[通过] RC.cm（FALSE）：频率总和溢出、又有极稀有的物种时，仍按比例抽（2:1）
+  频率 0 0 0.5056 0 
+[通过] RC.cm、RC.bin.cm：频率相差 1e19 倍时，默认与原版 sample() 的舍入一致，FALSE 按比例抽
+[通过] bNTI.big.cm（FALSE）：分组是有序因子时，也只抽本组的物种
+[通过] bNRI.cm、bNTI.cm：只有一个物种又没有出现，默认报错，FALSE 都是 0（加不加权、unit.sum 是不是 0）
+[通过] icamp.cm（FALSE）：从旧的临时文件续算，新临时文件里的分箱也是整理过的
+[通过] icamp.cm2（FALSE）：从旧的临时文件续算，新临时文件里的分箱也是整理过的
+   1728 次调用
+[通过] bNRI.cm、bNTI.cm、NRI.cm、NTI.cm：FALSE 与默认逐位相同，物种池另有次序时也是
+  与理论值最大相差 2e-15 ；Inf 112 次
+[通过] bNRI.bin.cm、bNTI.bin.cm（FALSE）：物种池、群落、sp.bin 的次序都不同时，随机距离与理论值相差不到 1e-14，出现的频率也对；bin 里只抽到一个物种时照样是 Inf
+[通过] bNRI.bin.cm、bNTI.bin.cm（FALSE）：物种池与 sp.bin 次序相同时，与默认逐位相同
+[通过] RC.cm、RC.bin.cm：剩下的权重小到会受 sample() 舍入误差影响时，默认交给原版代码（同一随机数流得到同样的结果或报错）；普通的频率表照样用 C++
+[通过] 抽样器的测试接口：Dirichlet 抽到丰度为 0 的物种时报错，不返回残留的数
+[通过] bNTI.bin.cm（FALSE）：频率表和物种池里有群落中没有的物种、不给 meta.ab 时，特殊修正能算，与补一列 0 相同
+[通过] bNTI.cm、bNRI.cm（FALSE）：空样本的分母占位不影响其他样本（丰度 1e41、1e-45），单个 0 也认得
+  频率 0.662 
+[通过] RC.cm（FALSE）：Dirichlet、丰度表里有 0、每个样本只有一个物种时，仍按频率抽（2:1）；抽到多个而有丰度为 0 的，与原版一样报错
+[通过] icamp.big（FALSE）：没有小 bin 时，临时文件里的分箱也是整理过的（全新运行和续算）
+[通过] 分批、分块的大小不影响结果（RC.bin.bigc、RC.bin.cm、qp.bin.js），也与原版的 dist.bin.3col、qp.bin.js 逐位相同
+[通过] 各 bin 的相对丰度表：逐列算与原来整表算逐位相同；转换时不改动传进来的列表
+[通过] 省内存的写法不改变向量阈值、开关的特殊取值、参数的求值次序
+[通过] 一个物种属于两个 bin（FALSE 模式）：两个 bin 都算上，与原版相同
+          used  (Mb) gc trigger  (Mb) limit (Mb) max used  (Mb)
+Ncells 2310555 123.4    3855562 206.0         NA  3855562 206.0
+Vcells 4931016  37.7   10146329  77.5       2500 10146329  77.5
+未过 0 项

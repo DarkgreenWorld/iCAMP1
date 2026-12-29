@@ -1,0 +1,52 @@
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': the condition has length > 1
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': the condition has length > 1
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': the condition has length > 1
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': 这个参数一求值就报错
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': the condition has length > 1
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': the condition has length > 1
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': cannot open the connection
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'obj' in selecting a method for function 'attach.resource': the condition has length > 1

@@ -1,0 +1,9 @@
+样本 91 OTU 28644 树叶 28644 有根 FALSE 
+谱系距离 pdist.big            6.5 秒
+Warning message:
+'memory.limit()' is no longer supported 
+中点定根 midpoint.root.big      1.3 秒
+[1] "23.69713 secs"
+icamp.big（rand=1000）         23.7 秒
+There were 50 or more warnings (use warnings() to see the first 50)
+峰值工作集 / 私有内存 (MB): 6532.80859375 515.92578125 

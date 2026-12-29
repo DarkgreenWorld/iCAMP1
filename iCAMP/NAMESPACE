@@ -1,0 +1,6 @@
+useDynLib(iCAMP, .registration = TRUE)
+importFrom(Rcpp, evalCpp)
+exportPattern("^[[:alpha:]]+")
+import(vegan)
+import(ape)
+import(bigmemory)

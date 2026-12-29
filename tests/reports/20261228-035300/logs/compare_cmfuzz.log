@@ -1,0 +1,57 @@
+                    
+                     报错相同 逐位相同
+  bNRI.big.cm              22       58
+  bNRI.bin.cm              23       57
+  bNRI.cm                   3       77
+  bNTI.big.cm               2       78
+  bNTI.bin.cm              24       56
+  bNTI.cm                   0       80
+  NRI.cm                    0       80
+  NRI.cm.big                0       80
+  NTI.cm                    0       80
+  NTI.cm.big               56       24
+  RC.bin.cm                 8       72
+  RC.cm                     8       72
+  taxa.binphy.big.cm       15       65
+走回退代码的用例：
+                    
+                     C++ 回退
+  bNRI.big.cm         58   22
+  bNRI.bin.cm         65   15
+  bNRI.cm             74    6
+  bNTI.big.cm         63   17
+  bNTI.bin.cm         49   31
+  bNTI.cm             62   18
+  NRI.cm              80    0
+  NRI.cm.big          80    0
+  NTI.cm              80    0
+  NTI.cm.big          19   61
+  RC.bin.cm           61   19
+  RC.cm               68   12
+  taxa.binphy.big.cm  77    3
+21001 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 9 S 3 G 2 plain equal scalar wide both Confidence    ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21005 ; bNTI.bin.cm ; 报错相同 ;  ; bNTI.bin.cm N 4 S 7 G 2 few ultra scalar wide both SES extra prop special ; length of 'dimnames' [2] not equal to array extent 
+21009 ; bNRI.cm ; 报错相同 ; .v191_RC.cm ; bNRI.cm N 6 S 29 G 3 empty equal scalar wide null RC extra  special ; NA in probability vector 
+21014 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 12 S 5 G 2 few equal sum own both RC  prop  ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21018 ; bNTI.bin.cm ; 报错相同 ; .v191_bNTI.bin.cm .v191_bmntd ; bNTI.bin.cm N 6 S 12 G 3 plain ultra null all null Confidence extra   ; length of 'dimnames' [2] not equal to array extent 
+21031 ; bNTI.bin.cm ; 报错相同 ; .v191_bNTI.bin.cm ; bNTI.bin.cm N 4 S 12 G 3 plain random null all freq SES   special ; length of 'dimnames' [2] not equal to array extent 
+21040 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 6 S 3 G 2 few grid sum own freq SES    ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21043 ; bNRI.bin.cm ; 报错相同 ;  ; bNRI.bin.cm N 6 S 10 G 2 single ultra null all both RC extra prop special ; length of 'dimnames' [2] not equal to array extent 
+21053 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 6 S 10 G 3 plain equal scalar wide both Confidence    ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21066 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 12 S 12 G 2 plain random sum null null Confidence extra   ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21079 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 4 S 5 G 2 few random scalar wide freq Confidence    ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21080 ; bNRI.big.cm ; 报错相同 ; .v191_NTI.cm.big ; bNRI.big.cm N 9 S 60 G 1 single equal sum wide both RC  prop special ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21083 ; bNTI.bin.cm ; 报错相同 ; .v191_bNTI.bin.cm .v191_bmntd ; bNTI.bin.cm N 4 S 5 G 1 few ultra scalar wide freq Confidence extra   ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': incorrect number of dimensions 
+21092 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 12 S 12 G 3 plain grid sum wide freq Confidence    ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21105 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 6 S 11 G 2 empty equal sum wide null Confidence extra   ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21118 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 12 S 12 G 2 few random null wide both RC extra   ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21125 ; taxa.binphy.big.cm ; 报错相同 ;  ; taxa.binphy.big.cm N 6 S 81 G 2 single ultra null all both SES    ; 'names' attribute [6] must be the same length as the vector [2] 
+21144 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 9 S 4 G 3 single ultra sum own both RC    ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21145 ; bNRI.big.cm ; 报错相同 ; .v191_NTI.cm.big ; bNRI.big.cm N 6 S 3 G 2 plain random scalar null both SES extra  special ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21147 ; bNRI.bin.cm ; 报错相同 ; .v191_bNRI.bin.cm ; bNRI.bin.cm N 6 S 60 G 1 few equal null wide null RC extra   ; length of 'dimnames' [2] not equal to array extent 
+21148 ; bNTI.bin.cm ; 报错相同 ; .v191_bNTI.bin.cm .v191_bmntd ; bNTI.bin.cm N 12 S 30 G 3 plain random sum all null RC    ; length of 'dimnames' [2] not equal to array extent 
+21157 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 6 S 2 G 1 singletons random sum own both RC extra   ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21183 ; NTI.cm.big ; 报错相同 ; .v191_NTI.cm.big ; NTI.cm.big N 4 S 5 G 3 plain ultra null all both SES extra   ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21184 ; bNRI.big.cm ; 报错相同 ; .v191_NTI.cm.big ; bNRI.big.cm N 6 S 51 G 3 single random null null freq RC   special ; error in evaluating the argument 'x' in selecting a method for function 'as.matrix': only matrix diagonals can be replaced 
+21187 ; bNTI.bin.cm ; 报错相同 ; .v191_bNTI.bin.cm ; bNTI.bin.cm N 6 S 29 G 3 plain random scalar wide null SES extra   ; length of 'dimnames' [2] not equal to array extent 
+执行路径与清单一致： TRUE 

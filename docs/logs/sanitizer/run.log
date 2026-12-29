@@ -1,0 +1,38 @@
+1 exit 0 tmp/newtests/run_side.R new 1001 1650 D:/iCAMP-Cpp/tmp/ubsan/run/fuzz
+2 exit 0 tmp/newtests/run_side.R new 1651 2300 D:/iCAMP-Cpp/tmp/ubsan/run/fuzz
+3 exit 0 tmp/newtests/run_side.R new 3001 3527 D:/iCAMP-Cpp/tmp/ubsan/run/edge
+5 exit 0 tmp/newtests/run_side.R new 21001 21520 D:/iCAMP-Cpp/tmp/ubsan/run/cmfuzz
+4 exit 0 tmp/newtests/run_side.R new 3528 4053 D:/iCAMP-Cpp/tmp/ubsan/run/edge
+6 exit 0 tmp/newtests/run_side.R new 21521 22040 D:/iCAMP-Cpp/tmp/ubsan/run/cmfuzz
+9 exit 0 tmp/newtests/tree_case.R new 0 1 D:/iCAMP-Cpp/tmp/ubsan/run/tree
+10 exit 0 tmp/newtests/big_case.R new 0 2 D:/iCAMP-Cpp/tmp/ubsan/run/big
+11 exit 0 tmp/newtests/big_case.R new 1 2 D:/iCAMP-Cpp/tmp/ubsan/run/big
+12 exit 0 tmp/newtests/e2e_side.R new 1,2,3,4,5,6,7,8,9,10,11,12,13 D:/iCAMP-Cpp/tmp/ubsan/run/e2e
+7 exit 0 tmp/newtests/run_side.R new 23001 24111 D:/iCAMP-Cpp/tmp/ubsan/run/cmedge
+13 exit 0 tmp/newtests/e2e_side.R new 14,15,16,17,18,19,20,21,22,23,24,25 D:/iCAMP-Cpp/tmp/ubsan/run/e2e
+8 exit 0 tmp/newtests/run_side.R new 24112 25223 D:/iCAMP-Cpp/tmp/ubsan/run/cmedge
+14 exit 0 tmp/newtests/e2e_side.R new 101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118 D:/iCAMP-Cpp/tmp/ubsan/run/cme2e
+15 exit 0 tmp/newtests/e2e_side.R new 119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136 D:/iCAMP-Cpp/tmp/ubsan/run/cme2e
+=== fuzz
+走回退代码的用例：
+执行路径与清单一致： TRUE 
+=== edge
+走回退代码的用例：
+执行路径与清单一致： TRUE 
+=== big
+走回退代码的用例：
+=== e2e
+走回退代码的用例：
+=== cmfuzz
+走回退代码的用例：
+执行路径与清单一致： TRUE 
+=== cmedge
+走回退代码的用例：
+执行路径与清单一致： TRUE 
+=== cme2e
+走回退代码的用例：
+  tree.droot.path                          2        4        9
+  tree.path                                3        3        9
+  tree.path.all                           12        3        0
+[1] id     status 原版   新版  
+<0 rows> (or 0-length row.names)

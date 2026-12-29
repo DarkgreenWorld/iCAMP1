@@ -1,0 +1,14 @@
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker

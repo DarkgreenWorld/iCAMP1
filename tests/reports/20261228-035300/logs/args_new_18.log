@@ -1,0 +1,42 @@
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  numeric 'names' must be >= 1
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+Error in parallel::makeCluster(nworker, type = "PSOCK") : 
+  替身集群：不认识的 nworker
+[1] "0.4334781 secs"
+[1] "0.09624505 secs"
+[1] "0.03036714 secs"
+[1] "0.398236 secs"
+[1] "0.1709621 secs"
+[1] "0.04771304 secs"
+[1] "0.159657 secs"
+[1] "0.127413 secs"
+[1] "0.02993083 secs"
+[1] "0.380255 secs"
+[1] "0.379812 secs"
+[1] "0.02382398 secs"
+[1] "0.096457 secs"
+[1] "0.272598 secs"
+[1] "0.1555922 secs"
+[1] "0.124634 secs"
+[1] "0.09824991 secs"
+[1] "0.4726031 secs"
+[1] "0.1680758 secs"
+[1] "0.384572 secs"
+[1] "0.092381 secs"
+[1] "0.02600718 secs"
