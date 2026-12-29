@@ -1,57 +1,65 @@
-# iCAMP-Cpp：iCAMP 核心算法的 C++ 高性能实现
+# iCAMP-Cpp: High-Performance C++ Rewrite of iCAMP Core Algorithms
 
 [![Base Version](https://img.shields.io/badge/Base-iCAMP%201.9.1-blue)](#)
 [![Package Version](https://img.shields.io/badge/Version-1.9.1.9001-green)](#)
 [![License](https://img.shields.io/badge/License-GPL--2-lightgrey)](LICENSE)
 
-本分支（`cpp`）是基于群落组装机制分析工具包 **iCAMP**（[Ning et al., 2020, *Nature Communications*](https://doi.org/10.1038/s41467-020-18560-z)）官方 `v1.9.1` 版本的非官方 **C++17（Rcpp + OpenMP）** 高性能重写版本（包版本号 `1.9.1.9001`）。上游原始 R 仓库（[DaliangNing/iCAMP1](https://github.com/DaliangNing/iCAMP1)）完整保留于 `master` 分支。
+**English** | [简体中文](README.zh-CN.md)
 
-本实现将系统发育距离计算、谱系分箱、谱系与分类零模型随机化及结果聚合等核心计算模块重写为多线程 C++ 内核，在**完全保持原有 R 函数名、参数签名、返回结构及默认数值行为兼容**的前提下，实现了数十倍至数百倍的计算提速，并大幅降低了大规模数据集的内存占用。
+This branch (`cpp`) provides an unofficial **C++17 (Rcpp + OpenMP)** accelerated implementation (package version `1.9.1.9001`) of the official **iCAMP `v1.9.1`** R package ([Ning et al., 2020, *Nature Communications*](https://doi.org/10.1038/s41467-020-18560-z)) for inferring community assembly mechanisms by phylogenetic bin-based null model analysis. The upstream R repository ([DaliangNing/iCAMP1](https://github.com/DaliangNing/iCAMP1)) is preserved intact on the `master` branch.
 
-> **声明**：本版本为非官方加速修改版，沿用原包的 **GPL-2** 开源许可证。本项目的 C++ 重构实现、代码审查、自动化等价性验证与文档整理工作均在 AI 编程助手辅助下完成，并已通过与官方 `iCAMP v1.9.1` 的系统数值对拍、统计分布检验及真实数据集基准测试（详见 `docs/` 与 `tests/reports/20261228-035300/`）。使用本加速版过程中如遇任何问题，请在本仓库提交 Issue，**切勿向原作者 Daliang Ning 或官方 iCAMP 仓库反馈**。
+Core computational bottlenecks—including phylogenetic distance calculation, phylogenetic binning, phylogenetic/taxonomic null model randomizations, and process aggregation—are rewritten as multi-threaded C++ kernels. The package achieves **tens- to hundreds-fold speedups** and substantially reduces peak memory consumption on large datasets while **preserving full compatibility with the original R function names, argument signatures, output structures, and default numerical behavior**.
+
+> **Notice**: This is an unofficial modified version licensed under **GPL-2**. The C++ refactoring, static code auditing, automated equivalence verification suite, and documentation were completed with the assistance of AI coding assistants and verified systematically against official `iCAMP v1.9.1` via bit-level comparisons, statistical distribution tests, and empirical dataset benchmarks (see `docs/` and `tests/reports/20261228-035300/`). Please report any issues with this accelerated version to this repository rather than the original author or upstream repository.
 
 ---
 
-## 1. 核心特性与 C++ 加速覆盖范围
+## 1. Key Features & C++ Acceleration Scope
 
-原版纯 R 实现的耗时主要源于每次随机化循环内强制调用 `gc()`、按 bin 反复启停 PSOCK 多进程集群、对稀疏群落执行稠密运算以及缓存四维随机化数组。本版本通过稀疏向量化运算、流式在线统计、OpenMP 线程级并行与分块聚合，全面覆盖以下核心函数：
+In the original pure-R implementation, runtime is dominated by forced `gc()` calls inside every randomization iteration, repeated PSOCK cluster creation/teardown per bin, dense operations on sparse community matrices, and full 4D randomization arrays held in memory. This rewrite resolves these bottlenecks through sparse vectorized computation, streaming online statistics, OpenMP thread-level parallelism, and chunked aggregation.
 
-| 模块分类 | 已完成 C++ 重写的函数 |
+| Category | C++-Accelerated Functions |
 |---|---|
-| 谱系树与距离矩阵 | `pdist.big`, `pdist.p`, `tree.path`, `tree.droot`, `maxbigm`, `taxa.binphy.big`, `taxa.binphy.big.cm` |
-| 系统发育多样性与零模型 | `bNRIn.p`, `bNTIn.p`, `NRI.p`, `NTI.p`, `bNRI.bin.big`, `bNTI.bin.big`, `bNTI.big`, `bmntd`, `bmntd.big`, `mntdn` |
-| 分类学零模型（Bray–Curtis） | `RC.pc`, `RC.bin.bigc` |
-| 多元群落（Metacommunity）系列 | `bNRI.cm`, `bNTI.cm`, `bNRI.big.cm`, `bNTI.big.cm`, `bNRI.bin.cm`, `bNTI.bin.cm`, `NRI.cm`, `NTI.cm`, `NRI.cm.big`, `NTI.cm.big`, `RC.cm`, `RC.bin.cm` |
-| 端到端分析主流程 | `icamp.big`（全核心环节加速）；`icamp.cm`, `icamp.cm2`, `qpen.cm`（底层零模型与分箱全部加速，外层流程编排保留原版 R 结构） |
+| Phylogenetic Trees & Distances | `pdist.big`, `pdist.p`, `tree.path`, `tree.droot`, `maxbigm`, `taxa.binphy.big`, `taxa.binphy.big.cm` |
+| Phylogenetic Diversity & Null Models | `bNRIn.p`, `bNTIn.p`, `NRI.p`, `NTI.p`, `bNRI.bin.big`, `bNTI.bin.big`, `bNTI.big`, `bmntd`, `bmntd.big`, `mntdn` |
+| Taxonomic Null Models (Bray–Curtis) | `RC.pc`, `RC.bin.bigc` |
+| Metacommunity (`*.cm`) Suite | `bNRI.cm`, `bNTI.cm`, `bNRI.big.cm`, `bNTI.big.cm`, `bNRI.bin.cm`, `bNTI.bin.cm`, `NRI.cm`, `NTI.cm`, `NRI.cm.big`, `NTI.cm.big`, `RC.cm`, `RC.bin.cm` |
+| End-to-End Pipelines | `icamp.big` (all core steps accelerated); `icamp.cm`, `icamp.cm2`, `qpen.cm` (all underlying null models & binning accelerated; outer orchestration remains in R) |
 
 ---
 
-## 2. 安装与快速开始
+## 2. Installation & Quick Start
 
-完整的依赖清单、Windows 预编译包安装、跨平台源码编译及与原版共存配置，请参阅 **[INSTALL.md](INSTALL.md)**。
+For full dependency requirements, Windows precompiled binaries, cross-platform source builds, and side-by-side installation with upstream `iCAMP`, see **[INSTALL.md](INSTALL.md)** (Chinese).
 
-### 快速安装（从 GitHub 源码编译）
+### Install from GitHub (Source Build, Cross-Platform)
+
+Requires a C++17 compiler with OpenMP support (Rtools on Windows; GCC/Clang on Linux/macOS):
 
 ```r
-# 1. 安装运行时与编译期依赖
+# 1. Install runtime and build dependencies
 install.packages(c(
   "remotes", "Rcpp", "BH", "bigmemory", "vegan", "permute",
   "ape", "DirichletReg", "data.table", "Hmisc", "minpack.lm", "nortest"
 ))
 
-# 2. 从本仓库 cpp 分支安装 iCAMP-Cpp
+# 2. Install iCAMP-Cpp from the cpp branch
 remotes::install_github("DarkgreenWorld/iCAMP1", ref = "cpp", subdir = "iCAMP")
 ```
 
-Windows 用户若未安装 Rtools，也可直接下载 `packages/iCAMP_1.9.1.9001.zip` 本地安装（详见 [INSTALL.md](INSTALL.md)）。
+Windows users without Rtools can install the precompiled binary package directly from `packages/iCAMP_1.9.1.9001.zip` (built with R 4.6.2 UCRT; see [INSTALL.md](INSTALL.md) for compatibility notes and side-by-side library setup):
 
-### 基本用法
+```r
+install.packages("path/to/packages/iCAMP_1.9.1.9001.zip", repos = NULL, type = "win.binary")
+```
 
-安装完成后，既有分析脚本无需任何改动即可直接获得 C++ 加速：
+### Basic Usage
+
+Existing `iCAMP` scripts run without modification:
 
 ```r
 library(iCAMP)
-packageVersion("iCAMP")  # 应输出 '1.9.1.9001'
+packageVersion("iCAMP")  # should return '1.9.1.9001'
 
 set.seed(123)
 res <- icamp.big(
@@ -64,7 +72,7 @@ res <- icamp.big(
 )
 ```
 
-对于未提供 `nworker` 参数的独立函数（`bmntd`、`bmntd.big`、`mntdn`），可通过全局选项指定线程数：
+For standalone functions without an `nworker` argument (`bmntd`, `bmntd.big`, `mntdn`), control thread count via:
 
 ```r
 options(iCAMP.threads = 8)
@@ -72,96 +80,96 @@ options(iCAMP.threads = 8)
 
 ---
 
-## 3. 并行机制、随机性与可复现性
+## 3. Parallelism, Randomness & Reproducibility
 
-### 3.1 多线程并行（`nworker`）
+### 3.1 Multi-Threaded Parallelism (`nworker`)
 
-- 在 C++ 路径中，`nworker` 表示 **OpenMP 线程数**，不再创建多个独立 R 子进程（PSOCK 集群）。
-- 绝大多数函数的输出**完全不依赖线程数**（例如 `nworker = 1` 与 `nworker = 8` 逐位一致）。
-- **唯一例外**：为兼容原版 `v1.9.1` 单进程随机流，`NRI.cm`、`NRI.cm.big`、`NTI.cm.big`、`bNRI.big.cm`、`bNTI.big.cm`（及调用它们的 `icamp.cm`、`icamp.cm2`、`qpen.cm`）在 `nworker = 1` 时沿用 R 主随机流，与多线程（`nworker >= 2`）下的具体随机序列不同，但统计分布严格等价；`nworker >= 2` 的不同线程数之间无差异。
+- On the C++ fast path, `nworker` specifies the number of **OpenMP threads** instead of spawning multiple R worker processes (PSOCK cluster).
+- Results are **strictly thread-count invariant** for nearly all functions (e.g., `nworker = 1` and `nworker = 8` produce bit-identical results).
+- **Single exception (inherited from `v1.9.1`)**: `NRI.cm`, `NRI.cm.big`, `NTI.cm.big`, `bNRI.big.cm`, and `bNTI.big.cm` (and pipelines calling them: `icamp.cm`, `icamp.cm2`, `qpen.cm`) draw from R's main RNG stream when `nworker = 1` to match `v1.9.1` single-process behavior, and use the C++ PRNG when `nworker >= 2`. Outputs are statistically equivalent between `nworker = 1` and `nworker >= 2`, and bit-identical across all thread counts `>= 2`.
 
-### 3.2 随机数流与数值等价性
+### 3.2 RNG Streams & Numerical Equivalence
 
-| 函数类别 | 涉及函数 | 随机数机制 | 与原版 `v1.9.1` 的一致性 |
+| Function Group | Functions | RNG Mechanism | Equivalence vs. Official `v1.9.1` |
 |---|---|---|---|
-| 原版主进程抽样 | `bNRIn.p`, `NRI.p`, `NTI.p`, `bNRI.bin.big`, `bNTI.bin.big`, `bNTI.big`（及 `nworker = 1` 时的部分 `*.cm` 函数） | 沿用 R 主随机流 | 相同 `set.seed()` 下：观测值、RC、Confidence、分箱及特殊值**逐位一致**；SES（βNRI/βNTI）因流式方差累加仅可能存在末位舍入差（实测 `< 1e-14`） |
-| 原版多进程抽样 | `RC.pc`, `RC.bin.bigc`, `bNTIn.p` 及多线程 `*.cm` 函数 | C++ 确定性计数器式生成器（`xoshiro256++`） | 原版无法由 `set.seed()` 复现；本版本**支持 `set.seed()` 精确复现且与线程数无关**，与原版在**统计分布上严格等价** |
+| Main-process permutations in `v1.9.1` | `bNRIn.p`, `NRI.p`, `NTI.p`, `bNRI.bin.big`, `bNTI.bin.big`, `bNTI.big` (plus the `nworker = 1` `*.cm` functions above) | Same R main RNG stream | Under the same `set.seed()`: observed values, RC, Confidence, bins, and special-case values are **bit-identical**; SES (βNRI/βNTI) may differ only in the last floating-point digit (`< 1e-14`) due to streaming variance accumulation |
+| Worker-process sampling in `v1.9.1` | `RC.pc`, `RC.bin.bigc`, `bNTIn.p`, and multi-threaded `*.cm` functions | Deterministic counter-based C++ PRNG (`xoshiro256++`) | Not reproducible via `set.seed()` in `v1.9.1`; now **fully reproducible via `set.seed()` and thread-invariant**, with **identical statistical distribution** |
 
-> **说明**：直接单独调用 `RC.pc`、`RC.bin.bigc`、`bNTIn.p` 或多线程 `*.cm` 函数时，会消耗 R 主随机流 2 个数用于派生 C++ 种子；在 `icamp.big` 内部调用时会自动保存并恢复 R 主随机流状态，避免干扰后续 `bNRI` 随机序列。
-
----
-
-## 4. 兼容模式与已知缺陷修正开关
-
-在独立审计中确认原版 `v1.9.1` 存在 28 项边界条件缺陷（详见 [docs/audit_report.md](docs/audit_report.md) 第 4 节及 [iCAMP/NEWS.md](iCAMP/NEWS.md)）。本版本通过 `options(iCAMP.legacy = ...)` 提供两种模式：
-
-- **默认模式：`options(iCAMP.legacy = TRUE)`**
-  - 严格保持与原版 `v1.9.1` 一致的数值、警告与报错行为，确保与历史流水线和已发表结果对齐。
-  - **唯一默认例外**：对含环路、断链或非 `cladewise` 边序而会导致原版陷入死循环并持续泄漏内存的异常进化树，默认直接报错终止并提示使用 `ape::reorder.phylo(tree, "cladewise")` 预处理。
-- **修正模式：`options(iCAMP.legacy = FALSE)`**
-  - 在 C++ 路径下启用对原版已知缺陷的修正，包括单物种样本在 Bray–Curtis 零模型中总个体数多加 1、`RC.bin.bigc` / `RC.bin.cm` 在 `unit.sum = NULL` 时未生效、`sig.index = "bNRI"` / `"bNTI"` 特殊修正错误、多分叉树小 bin 合并路径偏差、无小 bin / 单 bin / `loop + SES` 报错，以及 `bNRI/bNTI.bin.cm` 物种与距离错位等问题。
-
-> 在常规标准数据集（二叉进化树、无单物种样本、默认参数）下，两种模式的计算结果通常逐位一致。
+> **Note**: Calling `RC.pc`, `RC.bin.bigc`, `bNTIn.p`, or multi-threaded `*.cm` functions directly consumes two random numbers from R's main RNG stream to seed the C++ generator. Inside `icamp.big`, R's `.Random.seed` is automatically saved and restored so subsequent `bNRI` permutations remain unaffected.
 
 ---
 
-## 5. C++ 快速路径与自动回退机制
+## 4. Legacy Compatibility Mode & Bug-Fix Switch
 
-各函数入口会对输入参数与数据规范性进行检查；**常规规整数据全部命中 C++ 快速路径**，以下罕见或非常规输入会自动交回保留的 `v1.9.1` 原版 R 代码（[iCAMP/R/legacy_v191.R](iCAMP/R/legacy_v191.R)）执行，以保证行为 100% 兼容（无 C++ 提速）：
+Independent code auditing identified 28 edge-case defects in official `iCAMP v1.9.1` (documented in [docs/audit_report.md](docs/audit_report.md) and [iCAMP/NEWS.md](iCAMP/NEWS.md)). Behavior is controlled via `options(iCAMP.legacy = ...)`:
 
-- 使用非 `"bray"` 分类学距离（`taxo.metric != "bray"`）或指定了 `transform.method`；
-- 群落矩阵或距离矩阵含 `NA`/`NaN`/`Inf`、负值，或设置 `na.zero = FALSE`；
-- 存在单物种样本且设置 `exclude.conspecifics = TRUE`；
-- 距离值或相对丰度落在 `(0, 1e-40)` 极小区间，或 `big.matrix` 非双精度/非对称；
-- 群落表为 `table()` / `xtabs()` 对象，或矩阵 `dimnames` 自带维度名属性（先执行 `as.data.frame.matrix(x)` 转换即可命中 C++ 路径）；
-- `options(matprod)` 非 `"default"` / `"blas"`；
-- `sp.bin` 中同一物种被重复归入多个 bin（`RC.bin.bigc` / `RC.bin.cm`）。
+- **Default: `options(iCAMP.legacy = TRUE)`**
+  - Faithfully reproduces `v1.9.1` behavior—including known edge-case quirks, warnings, and errors—for strict backward compatibility with published pipelines.
+  - **Sole default exception**: On malformed trees containing cycles, disconnected nodes, or non-`cladewise` edge order (which cause `v1.9.1` to loop infinitely and exhaust memory), this version stops with an informative error suggesting `ape::reorder.phylo(tree, "cladewise")`.
+- **Corrected Mode: `options(iCAMP.legacy = FALSE)`**
+  - Enables fixes on the C++ path for known `v1.9.1` defects, including single-species sample abundance `+1` bias in Bray–Curtis null models, ignored within-bin relative abundance when `unit.sum = NULL` in `RC.bin.bigc` / `RC.bin.cm`, `sig.index = "bNRI"` / `"bNTI"` special-case bugs, polytomy bin-merging distance offset, errors on zero small bins / single bin / `loop + SES`, and species-distance misalignment in `bNRI/bNTI.bin.cm`.
+
+> On standard datasets (binary phylogenetic trees, no single-species samples, default arguments), both modes typically produce bit-identical results.
 
 ---
 
-## 6. 性能基准与内存建议
+## 5. C++ Fast Path & Automatic Fallback
 
-完整测试方案与原始数据见 **[docs/benchmark.md](docs/benchmark.md)**：
+To guarantee 100% compatibility across arbitrary non-standard inputs, function entry guards route **regular inputs to the C++ fast path** and transparently fall back to the preserved `v1.9.1` R implementation ([iCAMP/R/legacy_v191.R](iCAMP/R/legacy_v191.R))—producing identical outputs at original R speed—for rare or non-standard cases:
 
-| 规模与数据集 | 函数 | 原版 `v1.9.1` | C++ 重写版 | 加速倍数 |
+- Non-Bray taxonomic dissimilarities (`taxo.metric != "bray"`) or custom `transform.method`;
+- Community or distance matrices containing `NA`/`NaN`/`Inf`, negative values, or `na.zero = FALSE`;
+- Single-species samples combined with `exclude.conspecifics = TRUE`;
+- Positive distances or relative abundances in `(0, 1e-40)`, or non-double / asymmetric `big.matrix`;
+- `table()` / `xtabs()` objects or matrices with named `dimnames` (convert via `as.data.frame.matrix(x)` first to hit the C++ path);
+- `options(matprod)` set to values other than `"default"` or `"blas"`;
+- Duplicate species assigned to multiple bins in `sp.bin` (`RC.bin.bigc` / `RC.bin.cm`).
+
+---
+
+## 6. Benchmark Summary & Memory Tips
+
+Detailed methodology, memory peaks, and raw measurements are provided in **[docs/benchmark.md](docs/benchmark.md)**:
+
+| Dataset / Scale | Function | Official `v1.9.1` | C++ `v1.9.1.9001` | Speedup |
 |---|---|---:|---:|---:|
-| 小档模拟（24 样本 × 100 物种，`rand = 1,000`） | `icamp.big` | 2.5 分钟 | **0.69 秒** | **220×** |
-| 小档模拟（24 样本 × 100 物种，`rand = 1,000`） | `icamp.cm` | 2.5 分钟 | **0.67 秒** | **227×** |
-| 中档模拟（200 样本 × 5,000 物种，`rand = 1,000`） | `icamp.big` | 约 2.1 小时（外推） | **24.48 秒** | **约 304×** |
-| 公开地下水数据（91 样本 × 28,644 OTU，262 bins，`rand = 1,000`） | `icamp.big` | 约 4.2 小时（4 进程外推） | **23.7 秒**（8 线程） | **约 317–635×** |
-| 大档压测（1,000 样本 × 20,000 物种，201 bins，`rand = 1,000`） | `icamp.big` | 至少 8.0 小时（仅 βNRI 外推） | **21.8 分钟**（6 线程，私有峰值 4.7 GB） | **至少 22×** |
+| Small synthetic (24 samples × 100 taxa, `rand = 1,000`) | `icamp.big` | 2.5 min | **0.69 s** | **220×** |
+| Small synthetic (24 samples × 100 taxa, `rand = 1,000`) | `icamp.cm` | 2.5 min | **0.67 s** | **227×** |
+| Medium synthetic (200 samples × 5,000 taxa, `rand = 1,000`) | `icamp.big` | ~2.1 h (extrapolated) | **24.48 s** | **~304×** |
+| Public groundwater dataset (91 samples × 28,644 OTUs, 262 bins, `rand = 1,000`) | `icamp.big` | ~4.2 h (4 workers, extrapolated) | **23.7 s** (8 threads) | **~317–635×** |
+| Large stress test (1,000 samples × 20,000 taxa, 201 bins, `rand = 1,000`) | `icamp.big` | ≥ 8.0 h (βNRI only, extrapolated) | **21.8 min** (6 threads, 4.7 GB private peak) | **≥ 22×** |
 
-**大样本内存优化建议**：当样本量达数百至上千时，若内存紧张，可设置 `temp.save = FALSE`、`detail.save = FALSE`、`detail.null = FALSE`，并适度增大 `bin.size.limit` 以减少 bin 总数。
+**Memory optimization for large sample counts**: With hundreds to thousands of samples, set `temp.save = FALSE`, `detail.save = FALSE`, `detail.null = FALSE`, and consider increasing `bin.size.limit` to reduce the total number of bins.
 
 ---
 
-## 7. 仓库目录结构
+## 7. Repository Structure
 
-| 目录 / 文件 | 说明 |
+| Path | Description |
 |---|---|
-| `iCAMP/` | R 包完整源码（`src/` 为 C++17 核心，`R/` 为分发层与 `legacy_v191.R`，`NEWS.md` 为变更日志） |
-| `packages/` | 预打包发行文件（Windows 二进制包 `iCAMP_1.9.1.9001.zip` 与跨平台源码包 `iCAMP_1.9.1.9001.tar.gz`） |
-| `Examples/` | 上游官方教学示例数据与脚本（`SimpleOTU/`、`Debug/`） |
-| `docs/` | 独立审计报告（`audit_report.md`）、基准报告（`benchmark.md`）、架构决策（`decisions.md`）、进度记录（`progress.md`）与验证日志（`logs/`） |
-| `tests/` | 自动化等价性验证脚本、测试数据与原版参考输出（`fixtures/`，均为合成测试数据或上游公开数据集，含 SHA-256 校验清单）以及最终验收报告（`reports/20261228-035300/`） |
-| `tools/` | 编译、检查与 `legacy_v191.R` 生成辅助脚本 |
-| `INSTALL.md` | 详细安装、多版本共存与常见问题排查指南 |
-| `LICENSE` | GPL-2 开源许可证 |
+| `iCAMP/` | Complete R package source (`src/` C++17 kernels, `R/` wrappers & `legacy_v191.R`, `NEWS.md`) |
+| `packages/` | Pre-packaged installers (`iCAMP_1.9.1.9001.zip` for Windows and cross-platform `iCAMP_1.9.1.9001.tar.gz`) |
+| `Examples/` | Official upstream tutorial example datasets and scripts (`SimpleOTU/`, `Debug/`) |
+| `docs/` | Code audit (`audit_report.md`), benchmark report (`benchmark.md`), architecture decisions (`decisions.md`), milestones (`progress.md`), and verification logs (`logs/`) |
+| `tests/` | Automated verification suite, synthetic & public reference fixtures (`fixtures/`, with SHA-256 checksums), and final acceptance report (`reports/20261228-035300/`) |
+| `tools/` | Build, check, and `legacy_v191.R` generation helper scripts |
+| `INSTALL.md` | Detailed installation, coexistence, and troubleshooting guide |
+| `LICENSE` | GPL-2 License |
 
-> **数据说明**：本仓库 `Examples/` 与 `tests/fixtures/` 中仅包含官方示例数据、上游公开发表数据集及合成测试基准，不含任何未公开实验数据。
+> **Data Provenance**: `Examples/` and `tests/fixtures/` contain exclusively official upstream example/public benchmark datasets and synthetic test fixtures; no private laboratory data are included.
 
 ---
 
-## 8. 开发说明、参考文献与致谢
+## 8. Development Note & Citation
 
-### AI 辅助开发声明
+### AI-Assisted Refactoring Disclosure
 
-本仓库 `cpp` 分支中的 C++17 核心算法重写、多轮静态代码审计、等价性测试套件构建以及技术文档整理，均在人工智能助手（AI Coding Assistants）的辅助下完成，并经过严格的自动化逐位对拍与多规模真实数据集实测校验。对于科研生产用途，仍建议结合 [docs/audit_report.md](docs/audit_report.md) 与 [INSTALL.md](INSTALL.md) 中的冒烟测试进行本地复核。
+The C++17 core refactoring, multi-round static code audits, automated equivalence testing framework, and documentation on this `cpp` branch were developed with the assistance of AI coding assistants and verified through comprehensive bit-level comparisons and real-dataset benchmarks against official `iCAMP v1.9.1`. For production scientific analyses, users are encouraged to review [docs/audit_report.md](docs/audit_report.md) and run the smoke test in [INSTALL.md](INSTALL.md) locally.
 
-### 参考文献
+### Citation
 
-若您在科研工作中使用了 iCAMP 方法，请引用原作者的原始论文：
+If you use iCAMP in your research, please cite the original methodology paper:
 
 > Ning, D., Yuan, M., Wu, L., Zhang, Y., Guo, X., Zhou, X., Yang, Y., Arkin, A. P., Firestone, M. K., & Zhou, J. (2020). A quantitative framework reveals ecological drivers of grassland microbial community assembly in response to warming. *Nature Communications*, 11, 4717. https://doi.org/10.1038/s41467-020-18560-z
 
-上游官方仓库：https://github.com/DaliangNing/iCAMP1
+Upstream official repository: https://github.com/DaliangNing/iCAMP1
