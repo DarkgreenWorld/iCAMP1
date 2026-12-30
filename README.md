@@ -4,7 +4,7 @@
 [![Package Version](https://img.shields.io/badge/Version-1.9.1.9001-green)](#)
 [![License](https://img.shields.io/badge/License-GPL--2-lightgrey)](LICENSE)
 
-**English** | [简体中文](README.zh-CN.md)
+**English** | [简体中文](docs/zh-CN/README.md)
 
 This branch (`cpp`) provides an unofficial **C++17 (Rcpp + OpenMP)** accelerated implementation (package version `1.9.1.9001`) of the official **iCAMP `v1.9.1`** R package ([Ning et al., 2020, *Nature Communications*](https://doi.org/10.1038/s41467-020-18560-z)) for inferring community assembly mechanisms by phylogenetic bin-based null model analysis. The upstream R repository ([DaliangNing/iCAMP1](https://github.com/DaliangNing/iCAMP1)) is preserved intact on the `master` branch.
 
@@ -30,9 +30,9 @@ In the original pure-R implementation, runtime is dominated by forced `gc()` cal
 
 ## 2. Installation & Quick Start
 
-For full dependency requirements, Windows precompiled binaries, cross-platform source builds, and side-by-side installation with upstream `iCAMP`, see **[INSTALL.md](INSTALL.md)** (Chinese).
+For full dependency requirements, Windows precompiled binaries, cross-platform source builds, and side-by-side installation with upstream `iCAMP`, see **[INSTALL.md](INSTALL.md)**.
 
-### Install from GitHub (Source Build, Cross-Platform)
+### Install from GitHub Source
 
 Requires a C++17 compiler with OpenMP support (Rtools on Windows; GCC/Clang on Linux/macOS):
 
@@ -82,7 +82,7 @@ options(iCAMP.threads = 8)
 
 ## 3. Parallelism, Randomness & Reproducibility
 
-### 3.1 Multi-Threaded Parallelism (`nworker`)
+### 3.1 Multi-Threaded Parallelism
 
 - On the C++ fast path, `nworker` specifies the number of **OpenMP threads** instead of spawning multiple R worker processes (PSOCK cluster).
 - Results are **strictly thread-count invariant** for nearly all functions (e.g., `nworker = 1` and `nworker = 8` produce bit-identical results).
@@ -150,10 +150,10 @@ Detailed methodology, memory peaks, and raw measurements are provided in **[docs
 | `iCAMP/` | Complete R package source (`src/` C++17 kernels, `R/` wrappers & `legacy_v191.R`, `NEWS.md`) |
 | `packages/` | Pre-packaged installers (`iCAMP_1.9.1.9001.zip` for Windows and cross-platform `iCAMP_1.9.1.9001.tar.gz`) |
 | `Examples/` | Official upstream tutorial example datasets and scripts (`SimpleOTU/`, `Debug/`) |
-| `docs/` | Code audit (`audit_report.md`), benchmark report (`benchmark.md`), architecture decisions (`decisions.md`), milestones (`progress.md`), and verification logs (`logs/`) |
+| `docs/` | Code audit ([audit_report.md](docs/audit_report.md)), benchmark report ([benchmark.md](docs/benchmark.md)), architecture decisions ([decisions.md](docs/decisions.md)), milestones ([progress.md](docs/progress.md)), Simplified Chinese docs (`zh-CN/`), and verification logs (`logs/`) |
 | `tests/` | Automated verification suite, synthetic & public reference fixtures (`fixtures/`, with SHA-256 checksums), and final acceptance report (`reports/20261228-035300/`) |
 | `tools/` | Build, check, and `legacy_v191.R` generation helper scripts |
-| `INSTALL.md` | Detailed installation, coexistence, and troubleshooting guide |
+| [INSTALL.md](INSTALL.md) | Detailed installation, coexistence, and troubleshooting guide (Chinese version: [docs/zh-CN/INSTALL.md](docs/zh-CN/INSTALL.md)) |
 | `LICENSE` | GPL-2 License |
 
 > **Data Provenance**: `Examples/` and `tests/fixtures/` contain exclusively official upstream example/public benchmark datasets and synthetic test fixtures; no private laboratory data are included.

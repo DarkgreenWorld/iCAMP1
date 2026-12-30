@@ -1,124 +1,126 @@
-# iCAMP v1.9.1 源码独立审计报告
+# Independent Source Code Audit Report for iCAMP v1.9.1
 
-**审计依据**：官方 CRAN `iCAMP v1.9.1` 源码（`iCAMP_1.9.1.tar.gz`）、原始方法论文（Ning et al., 2020, *Nature Communications*, 11:4717）及本机实测验证。文中标注的源码行号均对应 `v1.9.1` 的 `R/` 目录。
+**English** | [简体中文](zh-CN/audit_report.md)
+
+**Audit Basis**: Official CRAN `iCAMP v1.9.1` source (`iCAMP_1.9.1.tar.gz`), the original methodology paper (Ning et al., 2020, *Nature Communications*, 11:4717), and local empirical execution tests. All cited line numbers refer to the `R/` directory of `v1.9.1`.
 
 ---
 
-## 1. 性能瓶颈分析
+## 1. Performance Bottleneck Analysis
 
-### 1.1 真实数据集原版耗时基线
+### 1.1 Official Baseline Runtime on Real Empirical Data
 
-测试数据集为作者公开的地下水微生物群落数据（28,644 OTU × 91 样本，262 个系统发育 bin，随机化 1,000 次）。以下为未修改的官方 `v1.9.1` 在系统空闲状态下的实测与外推结果（4 个并行工作进程，测试脚本 `tests/bench_original.R`，原始记录见 `docs/bench_original.csv`；PSOCK 集群启动开销单独统计，不计入计算耗时）：
+The benchmark dataset is the authors' publicly released groundwater microbial community dataset (28,644 OTUs × 91 samples, 262 phylogenetic bins, 1,000 randomizations). The table below summarizes measured and extrapolated runtimes for unmodified official `v1.9.1` on an idle machine (4 parallel worker processes; script `tests/bench_original.R`; raw measurements in `docs/bench_original.csv`; PSOCK cluster startup overhead is tracked separately and excluded from compute time):
 
-| 计算环节 | 实测耗时（4 进程） | 外推全量耗时（`rand = 1,000`） | 外推方法说明 |
+| Stage | Measured Time (4 Workers) | Extrapolated Full Runtime (`rand = 1,000`) | Extrapolation Basis |
 |---|---|---|---|
-| βNRI（`bNRIn.p`） | 46.8 秒（单个 109-OTU bin，1,000 次） | 约 3.4 小时 | 按 262 个 bin 线性估算 |
-| RC（`RC.bin.bigc`） | 27.5 秒（8 次） / 116.1 秒（40 次），全部 bin | 约 0.8 小时 | 基于 8 次与 40 次两点线性外推 |
-| 谱系距离（`pdist.p`） | 1.0 秒（400 叶） / 10.7 秒（1,600 叶），单进程 | 约 0.2–0.3 小时 | 按叶数平方与 4 进程粗略估算 |
-| 过程汇总（`qp.bin.js`） | 约 37 秒（585 个样本对） | 约 4–5 分钟 | 按 4,095 对（约 7 倍）估算 |
+| βNRI (`bNRIn.p`) | 46.8 s (single 109-OTU bin, 1,000 runs) | ~3.4 hours | Linear scaling across 262 bins |
+| RC (`RC.bin.bigc`) | 27.5 s (8 runs) / 116.1 s (40 runs), all bins | ~0.8 hours | Two-point linear extrapolation from 8 and 40 runs |
+| Phylogenetic distance (`pdist.p`) | 1.0 s (400 tips) / 10.7 s (1,600 tips), 1 process | ~0.2–0.3 hours | Rough quadratic scaling in tip count across 4 workers |
+| Process aggregation (`qp.bin.js`) | ~37 s (585 sample pairs) | ~4–5 minutes | Scaled to 4,095 pairs (~7×) |
 
-> **口径说明**：外推值仅用于反映耗时量级，非完整端到端实测值。2026-12-28 在系统空闲环境下对前三项进行了复测并将 RC 改为两点外推，修正了早期在系统高负载与单点外推条件下高估为约 7.5 小时的旧估算值。
+> **Methodology Note**: Extrapolated figures indicate order of magnitude rather than full end-to-end wall times. On 2026-12-28, the first three stages were re-measured on an idle host and RC was updated to two-point linear extrapolation, superseding an earlier ~7.5-hour estimate taken under heavy system load with single-point extrapolation.
 
-### 1.2 核心瓶颈成因
+### 1.2 Root Causes of Bottlenecks
 
-原版耗时主要源于算法实现与内存管理方式，而非单纯的 R 解释器开销：
+Runtime in the original implementation is dominated by algorithmic and memory-management choices rather than R interpreter overhead alone:
 
-1. **在每次随机化循环内强制执行垃圾回收 `gc()`**：位于 `bNRIn.p.r:56`、`bNTIn.p.r:35`、`bNRI.bin.big.r:59,66`。对于单次仅需数毫秒的矩阵乘法而言，强制全局 `gc()` 占据了绝大部分运行时间。
-2. **按 bin 反复创建与销毁多进程集群**：位于 `bNRIn.p.r:69-74`。262 个 bin 即反复启停 262 次 PSOCK 集群，带来显著的进程创建与数据序列化开销。
-3. **对高度稀疏数据执行稠密运算与重复切片**：`bmpd.r:24-26` 对全零列照常参与矩阵乘法；`RC.bin.bigc.r:48-59` 在每次随机化中均按物种名重新切分全部 262 个 bin 并逐一调用 `vegan::vegdist`。
-4. **全量缓存随机化中间数组**：`bNRIn.p.r:73-76` 与 `RC.bin.bigc.r:218` 构建「样本 × 样本 × bin × 随机次数」的多维数组后再做汇总统计，内存占用随随机化次数线性膨胀。
-5. **逐叶线性扫描边表回溯路径**：`pdist.big.r:65-73` 每向上回溯一步均遍历整张边表，时间复杂度高达 $O(\text{叶数} \times \text{树深} \times \text{边数})$。
-6. **逐行切片数据框执行过程判定**：`qp.bin.js.r:36` 起按样本对逐行索引数据框，产生大量 R 解释层循环开销。
-7. **临时文件全量覆写**：`icamp.big.r:38` 每完成一个 bin 即将全部累积结果整份重写入磁盘，总磁盘 I/O 量随 bin 数呈平方增长。
+1. **Forced `gc()` inside every randomization iteration**: Located at `bNRIn.p.r:56`, `bNTIn.p.r:35`, and `bNRI.bin.big.r:59,66`. For matrix multiplications taking only a few milliseconds each, global garbage collection consumes the majority of wall time.
+2. **Per-bin PSOCK cluster creation and teardown**: Located at `bNRIn.p.r:69-74`. Processing 262 bins spawns and shuts down 262 separate PSOCK clusters, incurring substantial process-startup and serialization overhead.
+3. **Dense operations and repeated slicing on highly sparse matrices**: `bmpd.r:24-26` multiplies across all-zero columns; `RC.bin.bigc.r:48-59` re-slices all 262 bins by taxon names and calls `vegan::vegdist` individually on every randomization.
+4. **Full materialization of 4D randomization arrays**: `bNRIn.p.r:73-76` and `RC.bin.bigc.r:218` retain full `sample × sample × bin × rand` arrays in memory prior to summary statistics, causing memory usage to scale linearly with `rand`.
+5. **Linear edge-table scans during tip-to-root traversal**: `pdist.big.r:65-73` scans the entire edge matrix at every upward step, resulting in $O(\text{tips} \times \text{depth} \times \text{edges})$ complexity.
+6. **Row-by-row data-frame slicing for assembly-process classification**: Starting at `qp.bin.js.r:36`, per-pair data-frame indexing adds heavy R interpreter loop overhead.
+7. **Quadratic temporary-file disk writes**: `icamp.big.r:38` rewrites the entire cumulative checkpoint after every bin, causing total disk I/O to grow quadratically with the number of bins.
 
-**结论**：通过 C++17 核心重写、稀疏数据结构、流式在线统计与线程级并行，可同时根除上述 7 项瓶颈。
+**Conclusion**: Rewriting core kernels in C++17 with sparse data structures, streaming online statistics, and thread-level parallelism eliminates all seven bottlenecks simultaneously.
 
 ---
 
-## 2. 论文方法与原版源码对照
+## 2. Comparison Between Methodology Paper and Official Source Code
 
-将 Ning et al. (2020) 正文公式与 `iCAMP v1.9.1` 源码逐项核对，结果如下：
+Item-by-item cross-check of equations in Ning et al. (2020) against `iCAMP v1.9.1` source code:
 
-| 方法步骤 | 论文描述（Ning et al., 2020） | 官方 `v1.9.1` 源码实现 | C++ 重写版处理策略 |
+| Method Step | Paper Description (Ning et al., 2020) | Official `v1.9.1` Implementation | C++ Rewrite Policy |
 |---|---|---|---|
-| 系统发育分箱 | 在距根一定距离处截断进化树，小 bin 合并至最近邻 bin（算法三） | `taxa.binphy.big.r`：`d.cut = (max.pd - ds) / 2`；按内部节点距根由远及近自底向上合并 | 严格按源码实现 |
-| βMPD（式 9） | 按 bin 内丰度总和 $\sum_i \sum_j f_{iu} f_{jv}$ 归一化 | 默认 `unit.sum = rowSums(comm)`，按**全样本总丰度**归一化（`bmpd.r:20`） | 严格按源码实现（bin 内洗牌时全样本总和为常数，不影响 βNRI） |
-| Bray–Curtis（式 10） | 分母为 bin 内丰度之和 $\sum_i (x_{iu} + x_{iv})$ | 默认按全样本相对丰度计算 $\frac{1}{2}\sum_i |f_{iu} - f_{iv}|$（`RC.bin.bigc.r:63-65`）；仅 `unit.sum = NULL` 时对应 bin 内计算（且存在缺陷 #5） | 严格按源码实现；**需知悉该默认实现与论文式 10 存在差异，会影响 RC 取值** |
-| βNRI（式 6） | 观测值与零模型均值之差除以零模型样本标准差 | 使用 `stats::sd`（分母 $n - 1$，`bNRIn.p.r:85`） | 严格一致 |
-| RC（式 7–8） | 小于观测值计 1，相等计 0.5，线性映射至 $[-1, 1]$ | `(alpha + 0.5 * alpha1) / rand` 后执行 `(x - 0.5) * 2`，采用浮点精确相等 `==` 判定平局 | 严格一致；因平局依赖浮点逐位相等，C++ 累加顺序与原版保持完全一致 |
-| 分类学零模型随机群落 | 物种出现频率按观测比例抽样、样本丰富度固定 | 先按出现频率无放回抽取 $S_i$ 个物种，再按平均相对丰度有放回分配剩余个体（`RC.pc.r:108-114`） | 严格一致（注：丰度权重与总个体数约束在论文正文中未展开详述） |
-| 过程判定阈值（式 1–5） | $\pm 1.96$ 与 $\pm 0.95$，等号侧归入不显著（漂变） | `qp.bin.js.r:27-31` | 严格一致 |
-| 群落水平过程聚合（式 12） | 以样本对平均相对丰度 $(f_{uk} + f_{vk}) / 2$ 加权求和 | `icamp.big.r:384-385`、`qp.bin.js.r` | 严格一致 |
+| Phylogenetic binning | Cut tree at a threshold distance from root; merge small bins into nearest bin (Algorithm 3) | `taxa.binphy.big.r`: `d.cut = (max.pd - ds) / 2`; merges bottom-up ordered by decreasing node distance from root | Strictly matches source |
+| βMPD (Eq. 9) | Normalized by within-bin abundance sum $\sum_i \sum_j f_{iu} f_{jv}$ | Default `unit.sum = rowSums(comm)`, normalizing by **whole-sample total abundance** (`bmpd.r:20`) | Strictly matches source (constant under within-bin shuffling; does not affect βNRI) |
+| Bray–Curtis (Eq. 10) | Denominator is within-bin abundance sum $\sum_i (x_{iu} + x_{iv})$ | Default computes $\frac{1}{2}\sum_i |f_{iu} - f_{iv}|$ using whole-sample relative abundance (`RC.bin.bigc.r:63-65`); only `unit.sum = NULL` intends within-bin calculation (and hits Defect #5) | Strictly matches source; **note that this default behavior differs from Eq. 10 and affects RC values** |
+| βNRI (Eq. 6) | Difference between observed and null mean divided by null sample SD | Uses `stats::sd` (denominator $n - 1$, `bNRIn.p.r:85`) | Strictly matches |
+| RC (Eqs. 7–8) | Count 1 if null < obs, 0.5 if equal; linearly scaled to $[-1, 1]$ | `(alpha + 0.5 * alpha1) / rand` followed by `(x - 0.5) * 2`, using exact floating-point equality `==` for ties | Strictly matches; C++ preserves exact summation order so bit-level ties match identically |
+| Taxonomic null communities | Sample species by occurrence frequency with fixed sample richness | Samples $S_i$ species without replacement weighted by occurrence frequency, then assigns remaining individuals with replacement by mean relative abundance (`RC.pc.r:108-114`) | Strictly matches (note: abundance weights and total-individual constraints are not elaborated in the main paper text) |
+| Process thresholds (Eqs. 1–5) | $\pm 1.96$ and $\pm 0.95$; boundary equality assigned to non-significant (drift) | `qp.bin.js.r:27-31` | Strictly matches |
+| Community-level aggregation (Eq. 12) | Weighted sum using pairwise mean relative abundance $(f_{uk} + f_{vk}) / 2$ | `icamp.big.r:384-385`, `qp.bin.js.r` | Strictly matches |
 
-> **关于随论文 2 公开数据的核实提示**：经实测核验，论文 2 公开的生态过程比例结果实际采用的是 `|βNRI| > 2` 阈值（而非配套脚本中书写的 `1.96`）。以阈值 `2` 对公开的 βNRI 与 RC 矩阵重新判定，全部 4,095 个样本对与公开比例 100% 吻合；若按 `1.96` 判定，吻合率仅为 32.8%。在进行文献结果比对时须先统一判定阈值。
-
----
-
-## 3. 数值与统计等价性设计要点
-
-为保证重写版与原版 `v1.9.1` 的严格等价性，C++ 内核遵循以下底层算术与随机流约束：
-
-1. **浮点累加顺序与精度**：
-   - Windows 版 R 采用参考 BLAS，其矩阵乘法按下标升序累加且不使用融合乘加（FMA）；C++ 稀疏算法按相同升序仅累加非零项，并在源码中禁用 FMA（详见 `src/common.h`）。
-   - `mean`、`sd`、`rowSums` 及树路径长度采用 80 位 `long double` 累加；`vegan::vegdist` 将小于 `1e-15` 的距离置零（ZAP），C++ 逐项照做，从而确保 `==` 平局计数与原版完全一致。
-2. **随机数流等价策略**：
-   - **主进程抽样函数**（`bNRIn.p`、`NRI.p`、`NTI.p`、`bNRI.bin.big`、`bNTI.bin.big`、`bNTI.big`）：原版在主进程调用 `permute::shuffleSet` / `sample`，受 `set.seed()` 控制。C++ 版沿用同一条 R 主随机流，**相同随机种子下产出与原版逐位一致（SES 末位差 `< 1e-14`）**。
-   - **工作进程抽样函数**（`RC.pc`、`RC.bin.bigc("no")`、`bNTIn.p` 及多线程 `*.cm`）：原版在多进程 worker 中抽样，本身不受 `set.seed()` 控制。C++ 版改用确定性计数器式生成器（`xoshiro256++`），**支持 `set.seed()` 复现且结果与线程数无关**，与原版在统计分布上严格等价。
-   - **`RC.bin.bigc("loop")` / `RC.bin.cm("loop")`**：原版受 `set.seed()` 控制；新版亦支持 `set.seed()` 复现，但因采用 C++ 抽样器，同种子下具体抽样序列与原版不同，统计分布完全等价。
+> **Verification Note on Public Data from Publication 2**: Empirical checking shows that the published assembly-process proportions in Publication 2 were computed using the threshold `|βNRI| > 2` (rather than `1.96` written in the companion script). Reclassifying the published βNRI and RC matrices with threshold `2` reproduces 100% of all 4,095 sample pairs, whereas threshold `1.96` matches only 32.8%. Ensure thresholds are aligned before comparing against published tables.
 
 ---
 
-## 4. 原版 `iCAMP v1.9.1` 已知缺陷实证清单
+## 3. Numerical and Statistical Equivalence Design
 
-以下 28 项缺陷均经未修改的官方 `v1.9.1` 实跑复现（验证脚本 `tests/defects.R` 及 `tests/lib/cm_checks.R`）。**默认模式下（`options(iCAMP.legacy = TRUE)`）C++ 版严格保持原版行为（包括报错）；设置 `options(iCAMP.legacy = FALSE)` 可在 C++ 路径下启用修正。**
+To preserve strict equivalence with official `v1.9.1`, the C++ kernels adhere to the following arithmetic and RNG constraints:
 
-### 4.1 常规函数缺陷（#1–#16）
+1. **Floating-Point Summation Order and Precision**:
+   - Windows R uses reference BLAS, accumulating matrix products in ascending index order without fused multiply-add (FMA). The C++ sparse kernels accumulate non-zero terms in the same ascending order and disable FMA in source (`src/common.h`).
+   - `mean`, `sd`, `rowSums`, and phylogenetic path lengths accumulate in 80-bit `long double`; `vegan::vegdist` zeroes distances below `1e-15` (ZAP), which C++ replicates so exact `==` tie counts match bit-for-bit.
+2. **RNG Stream Equivalence Policy**:
+   - **Main-process permutation functions** (`bNRIn.p`, `NRI.p`, `NTI.p`, `bNRI.bin.big`, `bNTI.bin.big`, `bNTI.big`): In `v1.9.1`, these call `permute::shuffleSet` / `sample` in the main process under `set.seed()`. The C++ version consumes the exact same R main RNG stream and yields **bit-identical results under the same seed (SES ULP difference `< 1e-14`)**.
+   - **Worker-process sampling functions** (`RC.pc`, `RC.bin.bigc("no")`, `bNTIn.p`, and multi-threaded `*.cm`): In `v1.9.1`, these draw inside worker processes and are not reproducible via `set.seed()`. The C++ version uses a deterministic counter-based generator (`xoshiro256++`) that is **reproducible via `set.seed()`, invariant to thread count, and strictly equivalent in statistical distribution**.
+   - **`RC.bin.bigc("loop")` / `RC.bin.cm("loop")`**: Reproducible via `set.seed()` in both versions; because the C++ sampler draws from a different PRNG sequence, individual realizations differ under the same seed while maintaining an identical statistical distribution.
 
-| 编号 | 源码位置 | 缺陷现象 | 触发条件 | `iCAMP.legacy = FALSE` 行为 |
+---
+
+## 4. Empirically Verified Defect List in Official `iCAMP v1.9.1`
+
+All 28 defects below were reproduced directly on unmodified official `v1.9.1` (verification scripts `tests/defects.R` and `tests/lib/cm_checks.R`). **Under default mode (`options(iCAMP.legacy = TRUE)`), the C++ version faithfully preserves original `v1.9.1` behavior (including errors); setting `options(iCAMP.legacy = FALSE)` activates fixes on the C++ path.**
+
+### 4.1 Core Function Defects
+
+| ID | Source Location | Defect Description | Trigger Condition | `iCAMP.legacy = FALSE` Behavior |
 |---:|---|---|---|---|
-| 1 | `RC.bin.bigc.r:121`, `RC.pc.r:109` | 单物种样本随机化后总个体数多加 1（同物种观测 BC 应为 0，原版实得 0.067） | 群落含单物种样本 | 已修正 |
-| 2 | `bNRIn.p.r:214,231`, `bNRI.bin.big.r:209,226` | 特殊修正分支误判为 `c("SES","bNTI")`，`sig.index = "bNRI"` 时漏赋 ±99（得 0） | 直接调用且设 `sig.index = "bNRI"` | 已修正 |
-| 3 | `bNTIn.p.r:101,135`, `bNTI.bin.big.r:115,194` | `sig.index = "bNTI"` 触发 `object 'sig.nti' not found` 报错 | 直接调用且设 `sig.index = "bNTI"` | 默认同样报错；关闭 legacy 后正常计算 |
-| 4 | `bNRIn.p.r:166,181`, `bNRI.bin.big.r:161,176`, `bNTI.bin.big.r:171,186`（`bNTIn.p` 同） | `detail.null = TRUE` 时，RC 显著样本错误混入 `special.conf` 修正表 | 查看 `detail` 中的 `special.conf` | 已修正 |
-| 5 | `RC.bin.bigc.r:58-60` | `unit.sum = NULL` 时已算出 bin 内相对丰度 `combinit`，却将原始 `combini` 传给 `vegdist`，与 `RC.pc` 不一致 | 设置 `unit.sum = NULL` | 已修正（改用 `combinit`） |
-| 6 | `bNRI.bin.big.r:41,58`, `bNTI.bin.big.r:42,62` | 使用 `sp.bin == i` 而非按第 `i` 个水平匹配，bin 编号不连续（非 `1..n`）时报错 | 直接调用且 bin 编号有跳号 | 默认同样报错；关闭 legacy 后正常计算 |
-| 7 | `taxa.binphy.big.r:99` | 条件 `id.tip <= sp.num` 恒成立，小 bin 距合并点路径恒从其首个叶算起而非 bin 节点，可能并错对象 | 仅影响含**多分叉**的进化树（二叉树不受影响） | 已修正 |
-| 8 | `NRI.p.r:28-32,82-93`（对照 `NTI.p.r:34`） | 总排列数小于 `rand` 时未更新 `rand`，导致 RC 系统性偏向 −1（例：−0.98 对 −0.667） | 物种极少的 bin | 已修正 |
-| 9 | `RC.pc.r:78-86` | 传入 `meta.ab` 且群落表含全零列时，丰度权重向量与去零后物种列错位 | 两条件同时满足 | 已修正 |
-| 10 | `bNTIn.p.r:143`（对照 `bNRIn.p.r:197`） | 缺少 `| samp.sg.sum > 0` 判断，导致 `detail.null = TRUE` 时特殊修正表漏填 | 设置 `detail.null = TRUE` | 已修正 |
-| 11 | `RC.bin.bigc.r:149,165` | `loop` 模式 + `"SES"` + `detail.null = FALSE` 报错 `object 'BC.rdl' not found` | 样本数 > 150 且用 `"SES"` | 默认同样报错；关闭 legacy 后正常计算 |
-| 12 | `icamp.big.r:138,154` | `omit.option = "omit"` 且不存在小 bin 时报错 `object 'rm.absum' not found` | 同左 | 默认同样报错；关闭 legacy 后正常计算 |
-| 13 | `NRI.p.r:92-95` | 返回的 RC 表缺失行名（`NTI.p` 有），导致按样本名匹配特殊样本时修正失效 | 使用 `RC` 且含特殊样本 | 已修正 |
-| 14 | `bNRI.bin.big.r:84`, `dist.bin.3col.r:16` | 仅存在 1 个 bin 时索引降维报错 | 极小数据集或极大 `bin.size.limit` | 默认同样报错；关闭 legacy 后正常计算 |
-| 15 | `bNRIn.p.r` Simple 分支 | `special.method = "Simple"` + `detail.null = TRUE` 报错 `special.ses` 未定义 | 同左 | 默认同样报错；关闭 legacy 后正常计算 |
-| 16 | `icamp.big.r:131`, `taxa.binphy.big.r` | `omit.option = "no"` 且不存在小 bin 时，合并后编号全为 `NA` 并中断报错 | 同左 | 默认同样报错；关闭 legacy 后自动采用严格分箱 |
+| 1 | `RC.bin.bigc.r:121`, `RC.pc.r:109` | Single-species samples receive +1 extra individual after randomization (observed BC between identical samples should be 0; original returns 0.067) | Community contains single-species samples | Fixed |
+| 2 | `bNRIn.p.r:214,231`, `bNRI.bin.big.r:209,226` | Special-case branch checks `c("SES","bNTI")`, omitting ±99 assignment (returns 0) when `sig.index = "bNRI"` | Direct call with `sig.index = "bNRI"` | Fixed |
+| 3 | `bNTIn.p.r:101,135`, `bNTI.bin.big.r:115,194` | `sig.index = "bNTI"` raises `object 'sig.nti' not found` | Direct call with `sig.index = "bNTI"` | Errors in default mode; computes normally when legacy is FALSE |
+| 4 | `bNRIn.p.r:166,181`, `bNRI.bin.big.r:161,176`, `bNTI.bin.big.r:171,186` (and `bNTIn.p`) | When `detail.null = TRUE`, RC-significant entries leak into the `special.conf` table | Inspecting `special.conf` inside `detail` | Fixed |
+| 5 | `RC.bin.bigc.r:58-60` | When `unit.sum = NULL`, within-bin relative abundance `combinit` is computed but raw `combini` is passed to `vegdist`, diverging from `RC.pc` | `unit.sum = NULL` | Fixed (uses `combinit`) |
+| 6 | `bNRI.bin.big.r:41,58`, `bNTI.bin.big.r:42,62` | Matches via `sp.bin == i` instead of the `i`-th level, failing when bin IDs are non-contiguous (not `1..n`) | Direct call with non-contiguous bin IDs | Errors in default mode; computes normally when legacy is FALSE |
+| 7 | `taxa.binphy.big.r:99` | Condition `id.tip <= sp.num` is always true, measuring small-bin merge distances from the first tip rather than the bin node, potentially merging into the wrong neighbor | Affects only **polytomous** trees (binary trees unaffected) | Fixed |
+| 8 | `NRI.p.r:28-32,82-93` (cf. `NTI.p.r:34`) | Does not update `rand` when total permutations < `rand`, systematically biasing RC toward −1 (e.g., −0.98 vs. −0.667) | Bins with very few taxa | Fixed |
+| 9 | `RC.pc.r:78-86` | Passing `meta.ab` with all-zero community columns misaligns abundance weights against filtered species columns | Both conditions met simultaneously | Fixed |
+| 10 | `bNTIn.p.r:143` (cf. `bNRIn.p.r:197`) | Missing `| samp.sg.sum > 0` check leaves special-case table incomplete when `detail.null = TRUE` | `detail.null = TRUE` | Fixed |
+| 11 | `RC.bin.bigc.r:149,165` | `loop` mode + `"SES"` + `detail.null = FALSE` errors with `object 'BC.rdl' not found` | Samples > 150 with `"SES"` | Errors in default mode; computes normally when legacy is FALSE |
+| 12 | `icamp.big.r:138,154` | `omit.option = "omit"` with zero small bins errors with `object 'rm.absum' not found` | Same as left | Errors in default mode; computes normally when legacy is FALSE |
+| 13 | `NRI.p.r:92-95` | Returned RC table lacks row names (present in `NTI.p`), breaking name-based matching for special-case samples | Using `RC` with special-case samples | Fixed |
+| 14 | `bNRI.bin.big.r:84`, `dist.bin.3col.r:16` | Dimension-drop indexing error when only 1 bin exists | Very small dataset or large `bin.size.limit` | Errors in default mode; computes normally when legacy is FALSE |
+| 15 | `bNRIn.p.r` Simple branch | `special.method = "Simple"` + `detail.null = TRUE` errors because `special.ses` is undefined | Same as left | Errors in default mode; computes normally when legacy is FALSE |
+| 16 | `icamp.big.r:131`, `taxa.binphy.big.r` | `omit.option = "no"` with zero small bins yields all-`NA` merged bin IDs and aborts | Same as left | Errors in default mode; adopts strict bins when legacy is FALSE |
 
-### 4.2 元群落系列函数缺陷（#17–#28）
+### 4.2 Metacommunity Function Defects
 
-除上述 #3、#12、#14、#16 在对应 `*.cm` 函数中同样存在外，元群落系列另检出以下 12 项缺陷：
+In addition to Defects #3, #12, #14, and #16 (which also occur in the corresponding `*.cm` functions), 12 further defects were verified in the metacommunity suite:
 
-| 编号 | 源码位置 | 缺陷现象 | 触发条件 | `iCAMP.legacy = FALSE` 行为 |
+| ID | Source Location | Defect Description | Trigger Condition | `iCAMP.legacy = FALSE` Behavior |
 |---:|---|---|---|---|
-| 17 | `bNRI.bin.cm.r:173-175`（`bNTI.bin.cm` 同） | 随机群落按 `meta.spall` 排序而距离矩阵按 `pdid.bin` 排序并直接覆盖行列名，导致物种与距离错位 | `phylo.rand.scale = "across.all"` 且池序与 `pdid.bin` 不同 | 已修正 |
-| 18 | 同上 | 某 bin 有物种在某次随机化中未被抽到时报错 `length of 'dimnames' [2] not equal to array extent` | 物种池大于观测群落物种集合 | 默认同样报错；关闭 legacy 后正常计算 |
-| 19 | `taxa.binphy.big.cm.r:70` | `names(bin.sp.id) = sp.core` 误传入整张表而非第一列：严格 bin < 6 个时报长度错，≥ 6 个时名称错误 | 小数据集或检查 `bin.strict.sp` 名称 | 默认保持原样；关闭 legacy 后正常 |
-| 20 | `metaset.R:4` | 仅传入 `meta.com` 而 `comm = NULL` 时，返回列表引用未定义变量 `comms` 报错 | 同左 | 默认同样报错；关闭 legacy 后正常计算 |
-| 21 | `RC.cm.r:82-87` | 未传 `meta.ab` 时丰度概率按 `comm` 排列，但抽样索引按 `meta.frequency` 列编号，列不同时错位 | 传 `meta.frequency`、不传 `meta.ab` 且列不一致 | 未修正（该组合统一回退原版 R 代码） |
-| 22 | `qpen.cm.r:152`, `metaset.R:104` | 元群落含空样本时默认 `meta.ab` 整行变为 `NaN`，抽样报 `NA in probability vector` | 含空样本且未传 `meta.ab` | 未修正（相关逻辑保持原版 R 代码） |
-| 23 | `RC.bin.cm.r:125-128` | 同 #5：`unit.sum = NULL` 时算出 bin 内相对丰度但未传给 `vegdist` | 设置 `unit.sum = NULL` | 已修正 |
-| 24 | `qpen.cm.r:120-127,157-162`（`metaset.R` 同） | `sapply` 匿名函数末句为赋值表达式，返回被赋向量而非整行，导致各元群落种数不同时报维度错 | 传入 `meta.com` | 未修正（保持原版 R 代码） |
-| 25 | `bNTI.big.cm.r:59` | 未传 `meta.spool` 时忽略 `meta.group` 而将全部样本合并为单一元群落（与帮助文档不符） | 传 `meta.group` 但未传 `meta.spool` | 已修正 |
-| 26 | `icamp.cm.r`, `icamp.cm2.r` | 群落按 `comm` 列序而距离按树序直接贴名，当自定义距离文件物种次序与树不一致时观测距离出错 | 自定义距离文件且次序不同于树 | 已修正 |
-| 27 | `RC.cm.r:50,87`, `RC.bin.cm.r:53,90` | 仅在 `unit.sum = 0` 样本中出现的物种被删除后按旧索引赋值，导致报错或丰度错位 | `unit.sum` 中含 `0` | 默认同样报错；关闭 legacy 后正常计算 |
-| 28 | `taxa.binphy.big.cm.r:107-112` | 单物种独立成 bin 且不在任何元群落池中时，最小物种数算作 `Inf` 被误判为 good bin，随后在祖先路径中检索自身报错 | 树含群落外物种且分箱极细 | 默认同样报错；关闭 legacy 后正常计算 |
+| 17 | `bNRI.bin.cm.r:173-175` (and `bNTI.bin.cm`) | Randomized community follows `meta.spall` order while distance matrix follows `pdid.bin` order and overwrites dimnames directly, misaligning taxa and distances | `phylo.rand.scale = "across.all"` and pool order differs from `pdid.bin` | Fixed |
+| 18 | Same as above | Errors with `length of 'dimnames' [2] not equal to array extent` when any bin taxon is unsampled in a randomization | Species pool larger than observed community taxa | Errors in default mode; computes normally when legacy is FALSE |
+| 19 | `taxa.binphy.big.cm.r:70` | `names(bin.sp.id) = sp.core` assigns the whole table rather than its first column: length error if strict bins < 6, wrong names if ≥ 6 | Small dataset or inspecting `bin.strict.sp` names | Preserved in default mode; fixed when legacy is FALSE |
+| 20 | `metaset.R:4` | Passing `meta.com` with `comm = NULL` fails referencing undefined variable `comms` | Same as left | Errors in default mode; computes normally when legacy is FALSE |
+| 21 | `RC.cm.r:82-87` | Without `meta.ab`, abundance probabilities follow `comm` order while draw indices follow `meta.frequency` columns, misaligning when column orders differ | `meta.frequency` provided without `meta.ab` and mismatched columns | Unfixed (falls back to original R code) |
+| 22 | `qpen.cm.r:152`, `metaset.R:104` | Empty samples in a metacommunity turn an entire default `meta.ab` row into `NaN`, causing `NA in probability vector` | Empty samples without explicit `meta.ab` | Unfixed (logic remains in original R code) |
+| 23 | `RC.bin.cm.r:125-128` | Same as #5: `unit.sum = NULL` computes within-bin relative abundance without passing it to `vegdist` | `unit.sum = NULL` | Fixed |
+| 24 | `qpen.cm.r:120-127,157-162` (and `metaset.R`) | Anonymous function in `sapply` ends with an assignment expression, returning only the assigned vector rather than the full row and failing when metacommunities differ in richness | Passing `meta.com` | Unfixed (remains in original R code) |
+| 25 | `bNTI.big.cm.r:59` | When `meta.spool` is omitted, ignores `meta.group` and merges all samples into one metacommunity (contrary to documentation) | `meta.group` provided without `meta.spool` | Fixed |
+| 26 | `icamp.cm.r`, `icamp.cm2.r` | Relabels community in `comm` column order against distance matrix in tree order, corrupting observed distances if a custom distance file uses a different species order | Custom distance file with species order differing from tree | Fixed |
+| 27 | `RC.cm.r:50,87`, `RC.bin.cm.r:53,90` | Species occurring exclusively in `unit.sum = 0` samples are dropped, then indexed with stale indices causing errors or abundance misalignment | `unit.sum` contains `0` | Errors in default mode; computes normally when legacy is FALSE |
+| 28 | `taxa.binphy.big.cm.r:107-112` | A single-species bin absent from all metacommunity pools evaluates min species count as `Inf`, is misclassified as a good bin, and fails searching for itself in its ancestor path | Tree includes extra-community tips with fine binning | Errors in default mode; computes normally when legacy is FALSE |
 
-### 4.3 审查发现但保持原样（未纳入修正开关）的行为
+### 4.3 Audited Behaviors Preserved Unchanged
 
-以下 4 项因设计语义未明确或修改会影响正常结果的浮点末位，无论 `iCAMP.legacy` 取何值均严格沿用原版 `v1.9.1` 行为：
+The following four behaviors are preserved identically regardless of `iCAMP.legacy`, either because the intended semantics are unspecified or because altering them would shift normal floating-point tie outcomes:
 
-1. `omit.option = "omit"` 仅依据 bin 总物种数判断是否省略，不考察 `bin.size.limit.eachmeta`；
-2. 被省略小 bin 中的物种仍保留在各元群落物种池内，跨 bin 随机化时仍可被抽取；
-3. 当 `sp.bin` 为自定义水平次序的 `factor` 时，`RC.bin.cm` / `RC.bin.bigc` 按水平次序输出，`bNRI.bin.cm` / `bNTI.bin.cm` 按编号次序输出（主流程自动生成的编号不受此影响）；
-4. `bNRIn.p` 等函数采用 `RC` 或 `Confidence` 时，理论上完全相等的随机值与观测值（如各物种丰度完全相同）会因浮点累加次序差异在末位分出大小（例如 9 物种全 1 丰度时理论 RC = 0，原版实测为 0.65–0.70）。由于归一化除法本身已引入末位舍入，仅靠调整求和顺序无法消除，需在比较时引入容差阈值才可根治；为避免未经确认改变统计定义，本版本与原版保持完全一致。
+1. `omit.option = "omit"` evaluates omission solely by total bin species count, ignoring `bin.size.limit.eachmeta`.
+2. Species in omitted small bins remain in metacommunity species pools and can still be drawn during cross-bin randomizations.
+3. When `sp.bin` is a `factor` with custom level ordering, `RC.bin.cm` / `RC.bin.bigc` follow factor level order while `bNRI.bin.cm` / `bNTI.bin.cm` follow numeric ID order (auto-generated pipeline bin IDs are unaffected).
+4. Under `RC` or `Confidence` in `bNRIn.p` and related functions, mathematically equal observed and null values (e.g., identical abundances across all taxa) can differ in the final ULP due to summation order (for instance, 9 species with uniform abundance 1 have theoretical RC = 0, while official `v1.9.1` produces 0.65–0.70). Because normalization division itself introduces ULP rounding, summation reordering alone cannot eliminate this without introducing a comparison tolerance. To avoid altering statistical definitions unilaterally, the C++ version matches `v1.9.1` exactly.
 
-> **常规使用影响评估**：在常见标准数据集（二叉系统发育树、无单物种样本、默认参数配置）上，`iCAMP.legacy = TRUE` 与 `FALSE` 的计算结果逐位一致。
+> **Impact Assessment for Standard Analyses**: On standard datasets (binary phylogenetic tree, no single-species samples, default parameters), `iCAMP.legacy = TRUE` and `FALSE` yield bit-identical results.

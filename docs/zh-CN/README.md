@@ -2,9 +2,9 @@
 
 [![Base Version](https://img.shields.io/badge/Base-iCAMP%201.9.1-blue)](#)
 [![Package Version](https://img.shields.io/badge/Version-1.9.1.9001-green)](#)
-[![License](https://img.shields.io/badge/License-GPL--2-lightgrey)](LICENSE)
+[![License](https://img.shields.io/badge/License-GPL--2-lightgrey)](../../LICENSE)
 
-[English](README.md) | **简体中文**
+[English](../../README.md) | **简体中文**
 
 本分支（`cpp`）是基于群落组装机制分析工具包 **iCAMP**（[Ning et al., 2020, *Nature Communications*](https://doi.org/10.1038/s41467-020-18560-z)）官方 `v1.9.1` 版本的非官方 **C++17（Rcpp + OpenMP）** 高性能重写版本（包版本号 `1.9.1.9001`）。上游原始 R 仓库（[DaliangNing/iCAMP1](https://github.com/DaliangNing/iCAMP1)）完整保留于 `master` 分支。
 
@@ -32,7 +32,7 @@
 
 完整的依赖清单、Windows 预编译包安装、跨平台源码编译及与原版共存配置，请参阅 **[INSTALL.md](INSTALL.md)**。
 
-### 快速安装（从 GitHub 源码编译）
+### 从 GitHub 源码安装
 
 ```r
 # 1. 安装运行时与编译期依赖
@@ -76,7 +76,7 @@ options(iCAMP.threads = 8)
 
 ## 3. 并行机制、随机性与可复现性
 
-### 3.1 多线程并行（`nworker`）
+### 3.1 多线程并行
 
 - 在 C++ 路径中，`nworker` 表示 **OpenMP 线程数**，不再创建多个独立 R 子进程（PSOCK 集群）。
 - 绝大多数函数的输出**完全不依赖线程数**（例如 `nworker = 1` 与 `nworker = 8` 逐位一致）。
@@ -95,7 +95,7 @@ options(iCAMP.threads = 8)
 
 ## 4. 兼容模式与已知缺陷修正开关
 
-在独立审计中确认原版 `v1.9.1` 存在 28 项边界条件缺陷（详见 [docs/audit_report.md](docs/audit_report.md) 第 4 节及 [iCAMP/NEWS.md](iCAMP/NEWS.md)）。本版本通过 `options(iCAMP.legacy = ...)` 提供两种模式：
+在独立审计中确认原版 `v1.9.1` 存在 28 项边界条件缺陷（详见 [audit_report.md](audit_report.md) 第 4 节及 [iCAMP/NEWS.md](../../iCAMP/NEWS.md)）。本版本通过 `options(iCAMP.legacy = ...)` 提供两种模式：
 
 - **默认模式：`options(iCAMP.legacy = TRUE)`**
   - 严格保持与原版 `v1.9.1` 一致的数值、警告与报错行为，确保与历史流水线和已发表结果对齐。
@@ -109,7 +109,7 @@ options(iCAMP.threads = 8)
 
 ## 5. C++ 快速路径与自动回退机制
 
-各函数入口会对输入参数与数据规范性进行检查；**常规规整数据全部命中 C++ 快速路径**，以下罕见或非常规输入会自动交回保留的 `v1.9.1` 原版 R 代码（[iCAMP/R/legacy_v191.R](iCAMP/R/legacy_v191.R)）执行，以保证行为 100% 兼容（无 C++ 提速）：
+各函数入口会对输入参数与数据规范性进行检查；**常规规整数据全部命中 C++ 快速路径**，以下罕见或非常规输入会自动交回保留的 `v1.9.1` 原版 R 代码（[iCAMP/R/legacy_v191.R](../../iCAMP/R/legacy_v191.R)）执行，以保证行为 100% 兼容（无 C++ 提速）：
 
 - 使用非 `"bray"` 分类学距离（`taxo.metric != "bray"`）或指定了 `transform.method`；
 - 群落矩阵或距离矩阵含 `NA`/`NaN`/`Inf`、负值，或设置 `na.zero = FALSE`；
@@ -123,7 +123,7 @@ options(iCAMP.threads = 8)
 
 ## 6. 性能基准与内存建议
 
-完整测试方案与原始数据见 **[docs/benchmark.md](docs/benchmark.md)**：
+完整测试方案与原始数据见 **[benchmark.md](benchmark.md)**：
 
 | 规模与数据集 | 函数 | 原版 `v1.9.1` | C++ 重写版 | 加速倍数 |
 |---|---|---:|---:|---:|
@@ -144,10 +144,10 @@ options(iCAMP.threads = 8)
 | `iCAMP/` | R 包完整源码（`src/` 为 C++17 核心，`R/` 为分发层与 `legacy_v191.R`，`NEWS.md` 为变更日志） |
 | `packages/` | 预打包发行文件（Windows 二进制包 `iCAMP_1.9.1.9001.zip` 与跨平台源码包 `iCAMP_1.9.1.9001.tar.gz`） |
 | `Examples/` | 上游官方教学示例数据与脚本（`SimpleOTU/`、`Debug/`） |
-| `docs/` | 独立审计报告（`audit_report.md`）、基准报告（`benchmark.md`）、架构决策（`decisions.md`）、进度记录（`progress.md`）与验证日志（`logs/`） |
+| `docs/` | 英文技术报告与验证日志（`logs/`）；完整简体中文文档统一存放于 `docs/zh-CN/`（含 [audit_report.md](audit_report.md)、[benchmark.md](benchmark.md)、[decisions.md](decisions.md)、[progress.md](progress.md) 等） |
 | `tests/` | 自动化等价性验证脚本、测试数据与原版参考输出（`fixtures/`，均为合成测试数据或上游公开数据集，含 SHA-256 校验清单）以及最终验收报告（`reports/20261228-035300/`） |
 | `tools/` | 编译、检查与 `legacy_v191.R` 生成辅助脚本 |
-| `INSTALL.md` | 详细安装、多版本共存与常见问题排查指南 |
+| [INSTALL.md](INSTALL.md) | 详细安装、多版本共存与常见问题排查指南（英文版：[INSTALL.md](../../INSTALL.md)） |
 | `LICENSE` | GPL-2 开源许可证 |
 
 > **数据说明**：本仓库 `Examples/` 与 `tests/fixtures/` 中仅包含官方示例数据、上游公开发表数据集及合成测试基准，不含任何未公开实验数据。
@@ -158,7 +158,7 @@ options(iCAMP.threads = 8)
 
 ### AI 辅助开发声明
 
-本仓库 `cpp` 分支中的 C++17 核心算法重写、多轮静态代码审计、等价性测试套件构建以及技术文档整理，均在人工智能助手（AI Coding Assistants）的辅助下完成，并经过严格的自动化逐位对拍与多规模真实数据集实测校验。对于科研生产用途，仍建议结合 [docs/audit_report.md](docs/audit_report.md) 与 [INSTALL.md](INSTALL.md) 中的冒烟测试进行本地复核。
+本仓库 `cpp` 分支中的 C++17 核心算法重写、多轮静态代码审计、等价性测试套件构建以及技术文档整理，均在人工智能助手（AI Coding Assistants）的辅助下完成，并经过严格的自动化逐位对拍与多规模真实数据集实测校验。对于科研生产用途，仍建议结合 [audit_report.md](audit_report.md) 与 [INSTALL.md](INSTALL.md) 中的冒烟测试进行本地复核。
 
 ### 参考文献
 

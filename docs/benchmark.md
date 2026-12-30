@@ -1,79 +1,85 @@
-# 耗时与内存峰值基准测试报告
+# Runtime and Peak Memory Benchmark Report
 
-本报告对比官方原版 **`iCAMP 1.9.1`** 与 C++ 重写版 **`iCAMP 1.9.1.9001`** 在不同数据规模下的计算耗时与内存峰值。全部基准数据均由脚本 `tests/lib/bench_report.R` 从自动化验证报告 `tests/reports/20261228-035300` 的原始 CSV 表格自动汇总生成（未经人工抄录），完整软硬件环境见同目录下的 `manifest.json`。
+**English** | [简体中文](zh-CN/benchmark.md)
+
+This report compares computation time and peak memory usage between official **`iCAMP 1.9.1`** and the C++ rewrite **`iCAMP 1.9.1.9001`** across multiple dataset scales. All benchmark metrics were aggregated automatically by `tests/lib/bench_report.R` from the raw CSV tables under `tests/reports/20261228-035300` (with no manual transcription). Full hardware and software details are recorded in `manifest.json` in the same directory.
 
 ---
 
-## 1. 模拟数据集端到端耗时对比（`rand = 1,000`）
+## 1. End-to-End Runtime on Synthetic Datasets
 
-| 规模档次 | 目标函数 | 原版 `v1.9.1` | C++ 重写版 `v1.9.1.9001` | 加速倍数 | 并行规模（进程 / 线程） |
+All synthetic benchmarks below use `rand = 1,000`.
+
+| Scale Tier | Target Function | Official `v1.9.1` | C++ `v1.9.1.9001` | Speedup | Parallelism (Workers / Threads) |
 |---|---|---:|---:|---:|---:|
-| 小档：24 样本 × 100 物种 | `icamp.big` | 2.5 分钟（150.32 s） | **0.69 秒** | **220×** | 4 |
-| 小档：24 样本 × 100 物种 | `icamp.cm` | 2.5 分钟（150.65 s） | **0.67 秒** | **227×** | 4 |
-| 中档：200 样本 × 5,000 物种 | `icamp.big` | 约 2.1 小时（两点线性外推） | **24.48 秒** | **约 304×** | 4 |
-| 中档：200 样本 × 5,000 物种 | `icamp.cm` | 未测 | **24.12 秒** | — | 4 |
-| 大档：1,000 样本 × 20,000 物种 | `icamp.big` | 至少 8.0 小时（外推，仅含 βNRI 环节） | **21.8 分钟** | **至少 22×** | 6 |
+| Small: 24 samples × 100 taxa | `icamp.big` | 2.5 min (150.32 s) | **0.69 s** | **220×** | 4 |
+| Small: 24 samples × 100 taxa | `icamp.cm` | 2.5 min (150.65 s) | **0.67 s** | **227×** | 4 |
+| Medium: 200 samples × 5,000 taxa | `icamp.big` | ~2.1 h (2-point linear extrapolation) | **24.48 s** | **~304×** | 4 |
+| Medium: 200 samples × 5,000 taxa | `icamp.cm` | Not measured | **24.12 s** | — | 4 |
+| Large: 1,000 samples × 20,000 taxa | `icamp.big` | ≥ 8.0 h (extrapolated, βNRI stage only) | **21.8 min** | **≥ 22×** | 6 |
 
 ---
 
-## 2. 真实数据集实测对比
+## 2. Empirical Dataset Benchmark
 
-测试数据集为作者公开的地下水微生物群落数据：**28,644 OTU × 91 样本，262 个系统发育 bin，随机化 1,000 次**。
+Benchmark dataset: the authors' publicly released groundwater microbial community dataset (**28,644 OTUs × 91 samples, 262 phylogenetic bins, `rand = 1,000`**).
 
-- **C++ 重写版 `icamp.big`（8 线程）**：全流程完整实测耗时 **23.7 秒**。
-- **官方原版 `v1.9.1`（4 进程，见 `docs/bench_original.csv`）**：仅 βNRI 与 RC 两个核心环节估算合计约 **4.2 小时**（βNRI 基于单个平均规模 bin 的完整 1,000 次实测乘以 262；RC 基于 8 次与 40 次两点线性外推；尚未计入集群启动、谱系距离 `pdist.big`、分箱与过程汇总耗时）。
-- **综合加速比**：按实测并行配置对比约 **635×**；若保守假设原版在 8 进程下实现理想线性加速（耗时减半），提速仍达 **约 317×**。
+- **C++ `icamp.big` (8 threads)**: Complete end-to-end measured runtime of **23.7 s**.
+- **Official `v1.9.1` (4 workers; see `docs/bench_original.csv`)**: Combined estimate for the two core stages (βNRI + RC) alone is approximately **4.2 hours** (βNRI extrapolated from a full 1,000-run measurement on a single average-size bin multiplied by 262; RC estimated via two-point linear extrapolation from 8 and 40 runs; excluding cluster startup, `pdist.big`, binning, and process aggregation).
+- **Overall speedup**: Approximately **635×** under the tested parallel configurations; even under a conservative assumption of ideal linear scaling for `v1.9.1` at 8 workers (halving runtime), the speedup remains **~317×**.
 
 ---
 
-## 3. 内存峰值对比（主进程 + 全部工作进程）
+## 3. Peak Memory Usage Comparison
 
-| 规模档次 | 原版 `v1.9.1` 内存峰值 | C++ 重写版内存峰值 |
+Memory totals combine the main R process and all worker processes.
+
+| Scale Tier | Official `v1.9.1` Peak Memory | C++ `v1.9.1.9001` Peak Memory |
 |---|---|---|
-| 小档：24 样本 × 100 物种 | 工作集 1,143 MB（私有 1,287 MB） | 工作集 **229 MB**（私有 **257 MB**） |
-| 中档：200 样本 × 5,000 物种 | 工作集 1,553 MB（私有 1,705 MB，仅运行单环节） | 工作集 **758 MB**（私有 **608 MB**） |
-| 大档：1,000 样本 × 20,000 物种 | 工作集 5,266 MB（私有 5,308 MB，仅运行 βNRI 单环节；RC 触发内存上限中止） | 工作集 **7,391 MB**（私有 **4,719 MB**，完整端到端） |
+| Small: 24 samples × 100 taxa | Working Set 1,143 MB (Private 1,287 MB) | Working Set **229 MB** (Private **257 MB**) |
+| Medium: 200 samples × 5,000 taxa | Working Set 1,553 MB (Private 1,705 MB, single stage only) | Working Set **758 MB** (Private **608 MB**) |
+| Large: 1,000 samples × 20,000 taxa | Working Set 5,266 MB (Private 5,308 MB, βNRI stage only; RC aborted at memory limit) | Working Set **7,391 MB** (Private **4,719 MB**, full end-to-end) |
 
-> **指标说明**：
-> - **私有内存（Private Bytes）**：进程独占的物理与提交内存，是实际硬内存需求；
-> - **工作集（Working Set）**：除私有内存外，还包含操作系统通过内存映射（memory-mapped I/O）缓存的 `big.matrix` 距离文件（例如大档 20,000 物种距离文件占 3.2 GB 磁盘），在系统内存紧张时可由操作系统自动回收；
-> - R 垃圾回收器的惰性回收特性会使同配置重复测试的内存读数存在一定波动。
-
----
-
-## 4. 测试设计与测量口径
-
-- **数据生成**（`tests/bench_sizes.R`）：采用固定随机种子生成 Yule 进化树与对数正态丰度分布；中、大两档群落矩阵稀疏度（零值占比）约为 92%。
-- **分箱阈值（`bin.size.limit`）**：小档设为 12，中档设为 24，大档设为 48（大档未测试 `icamp.cm`）。
-- **测量与外推策略**：
-  - 小档两版均执行完整端到端运行（原版计算耗时含工作进程启动时间）。
-  - 中、大两档原版无法在合理时间内完成全量运行，因此采用分环节实测后**两点线性外推**至 `rand = 1,000`（每次测试的随机次数取进程数的整数倍，避免整除取整放大固定开销）；bin 数量取新版在同一数据集上实际划分出的 bin 总数。外推值未计入原版进程池启停、谱系距离、分箱与结果汇总时间，实际耗时将更高。
-- **原版大档内存限制**：原版 βNRI 为每个 bin 构建「样本 × 样本 × 随机次数」三维数组，大档（1,000 样本 × `rand = 1,000`）单份即约 7.5 GB，合并时至少并存两份，无法在 15.4 GB 物理内存的测试机上运行；大档测试将 R 内存上限设为 5,000 MB，原版 RC 环节运行 60.83 秒后即因超出内存上限报错退出，故大档原版总耗时仅含 βNRI 单环节推算。
+> **Metric Notes**:
+> - **Private Bytes**: Committed memory owned exclusively by the process, representing actual hard memory demand.
+> - **Working Set**: Includes OS page-cache mappings of memory-mapped `big.matrix` distance files in addition to private bytes (e.g., the 20,000-taxa distance file occupies 3.2 GB on disk), which the OS can reclaim automatically under memory pressure.
+> - Because R performs lazy garbage collection, repeated runs with identical settings can exhibit modest variation in peak memory readings.
 
 ---
 
-## 5. 原始实测数据明细
+## 4. Benchmark Design and Measurement Methodology
 
-| 版本 | 档次 | 测试环节 | 集群启动（秒） | 计算耗时（秒） | 备注说明 | 测试前系统状态（CPU / 空闲内存） |
+- **Synthetic Data Generation** (`tests/bench_sizes.R`): Generated under a fixed random seed with a Yule phylogenetic tree and log-normal abundances; community matrix sparsity (fraction of zeroes) is ~92% for the Medium and Large tiers.
+- **Binning Threshold (`bin.size.limit`)**: 12 for Small, 24 for Medium, and 48 for Large (`icamp.cm` was not run on the Large tier).
+- **Measurement and Extrapolation Strategy**:
+  - On the Small tier, both versions ran end-to-end (original compute time includes worker startup).
+  - On the Medium and Large tiers, official `v1.9.1` cannot finish end-to-end within a practical window; therefore, individual stages were measured and **two-point linearly extrapolated** to `rand = 1,000` (with randomization counts chosen as exact multiples of worker count to avoid integer-division amplification of fixed overhead). Bin counts match the actual bins produced on the same datasets. Extrapolations exclude cluster startup/teardown, phylogenetic distance calculation, binning, and aggregation, so actual `v1.9.1` runtimes would be higher.
+- **Official `v1.9.1` Memory Limit on Large Tier**: Official βNRI allocates a `sample × sample × rand` 3D array per bin (~7.5 GB per copy for 1,000 samples × `rand = 1,000`, with at least two copies resident during combination), exceeding the 15.4 GB RAM of the test host. With R's memory limit capped at 5,000 MB on the Large tier, official RC aborted after 60.83 s with a memory-limit error; consequently, the official Large-tier total reflects the extrapolated βNRI stage alone.
+
+---
+
+## 5. Raw Measurement Details
+
+| Version | Tier | Benchmark Stage | Cluster Startup (s) | Compute Time (s) | Notes | Pre-Run System State (CPU / Free RAM) |
 |---|---|---|---:|---:|---|---|
-| 原版 | 小 | `pdist.big` | 0.8 | 5.34 | 完整实测 | 1% / 8.3 GB |
-| 原版 | 小 | `icamp.big`（`rand = 1000`） | 1.7 | 150.32 | 完整实测 | 1% / 8.3 GB |
-| 原版 | 小 | `icamp.cm`（2 元群落，`rand = 1000`） | 1.7 | 150.65 | 完整实测 | 1% / 8.3 GB |
-| 新版 | 小 | `pdist.big` | 0 | 0.02 | 完整实测 | 0% / 8.3 GB |
-| 新版 | 小 | `icamp.big`（`rand = 1000`） | 0 | 0.69 | 完整实测 | 0% / 8.3 GB |
-| 新版 | 小 | `icamp.cm`（2 元群落，`rand = 1000`） | 0 | 0.67 | 完整实测 | 0% / 8.3 GB |
-| 原版 | 中 | `bNRIn.p`（1 bin，50 物种，`rand = 100`） | 0.6 | 11.39 | 单环节实测 | 0% / 8.3 GB |
-| 原版 | 中 | `bNRIn.p`（1 bin，50 物种，`rand = 500`） | 0.7 | 34.57 | 单环节实测 | 0% / 8.3 GB |
-| 原版 | 中 | ↳ 外推：101 bins，`rand = 1000` | 0 | 6,418.04 | 两点线性外推，非全量实测 | 0% / 8.3 GB |
-| 原版 | 中 | `RC.bin.bigc`（全部 101 bins，`rand = 4`） | 0 | 4.57 | 单环节实测 | 0% / 8.3 GB |
-| 原版 | 中 | `RC.bin.bigc`（全部 101 bins，`rand = 20`） | 0 | 20.98 | 单环节实测 | 0% / 8.3 GB |
-| 原版 | 中 | ↳ 外推：全部 101 bins，`rand = 1000` | 0 | 1,026.09 | 两点线性外推（样本 > 150 时原版单进程 `loop`） | 0% / 8.3 GB |
-| 新版 | 中 | `pdist.big` | 0 | 0.22 | 完整实测 | 0% / 8.2 GB |
-| 新版 | 中 | `icamp.big`（`rand = 1000`） | 0 | 24.48 | 完整实测 | 0% / 8.2 GB |
-| 新版 | 中 | `icamp.cm`（2 元群落，`rand = 1000`） | 0 | 24.12 | 完整实测 | 0% / 8.2 GB |
-| 原版 | 大 | `bNRIn.p`（1 bin，100 物种，`rand = 24`） | 0.2 | 29.90 | 单环节实测 | 0% / 8.0 GB |
-| 原版 | 大 | `bNRIn.p`（1 bin，100 物种，`rand = 144`） | 0.2 | 43.77 | 单环节实测 | 0% / 8.0 GB |
-| 原版 | 大 | ↳ 外推：201 bins，`rand = 1000` | 0 | 28,684.58 | 两点线性外推，非全量实测 | 0% / 8.0 GB |
-| 原版 | 大 | `RC.bin.bigc`（全部 201 bins） | 0 | 60.83 | 中止报错：`vector memory limit of 4.9 Gb reached` | 0% / 8.0 GB |
-| 新版 | 大 | `pdist.big` | 0 | 2.53 | 完整实测 | 0% / 8.0 GB |
-| 新版 | 大 | `icamp.big`（`rand = 1000`） | 0 | 1,306.58 | 完整实测 | 0% / 8.0 GB |
+| Official | Small | `pdist.big` | 0.8 | 5.34 | Full run | 1% / 8.3 GB |
+| Official | Small | `icamp.big` (`rand = 1000`) | 1.7 | 150.32 | Full run | 1% / 8.3 GB |
+| Official | Small | `icamp.cm` (2 metacommunities, `rand = 1000`) | 1.7 | 150.65 | Full run | 1% / 8.3 GB |
+| C++ | Small | `pdist.big` | 0 | 0.02 | Full run | 0% / 8.3 GB |
+| C++ | Small | `icamp.big` (`rand = 1000`) | 0 | 0.69 | Full run | 0% / 8.3 GB |
+| C++ | Small | `icamp.cm` (2 metacommunities, `rand = 1000`) | 0 | 0.67 | Full run | 0% / 8.3 GB |
+| Official | Medium | `bNRIn.p` (1 bin, 50 taxa, `rand = 100`) | 0.6 | 11.39 | Single stage | 0% / 8.3 GB |
+| Official | Medium | `bNRIn.p` (1 bin, 50 taxa, `rand = 500`) | 0.7 | 34.57 | Single stage | 0% / 8.3 GB |
+| Official | Medium | ↳ Extrapolated: 101 bins, `rand = 1000` | 0 | 6,418.04 | 2-point linear extrapolation, not full run | 0% / 8.3 GB |
+| Official | Medium | `RC.bin.bigc` (all 101 bins, `rand = 4`) | 0 | 4.57 | Single stage | 0% / 8.3 GB |
+| Official | Medium | `RC.bin.bigc` (all 101 bins, `rand = 20`) | 0 | 20.98 | Single stage | 0% / 8.3 GB |
+| Official | Medium | ↳ Extrapolated: all 101 bins, `rand = 1000` | 0 | 1,026.09 | 2-point linear extrapolation (single-process `loop` when samples > 150) | 0% / 8.3 GB |
+| C++ | Medium | `pdist.big` | 0 | 0.22 | Full run | 0% / 8.2 GB |
+| C++ | Medium | `icamp.big` (`rand = 1000`) | 0 | 24.48 | Full run | 0% / 8.2 GB |
+| C++ | Medium | `icamp.cm` (2 metacommunities, `rand = 1000`) | 0 | 24.12 | Full run | 0% / 8.2 GB |
+| Official | Large | `bNRIn.p` (1 bin, 100 taxa, `rand = 24`) | 0.2 | 29.90 | Single stage | 0% / 8.0 GB |
+| Official | Large | `bNRIn.p` (1 bin, 100 taxa, `rand = 144`) | 0.2 | 43.77 | Single stage | 0% / 8.0 GB |
+| Official | Large | ↳ Extrapolated: 201 bins, `rand = 1000` | 0 | 28,684.58 | 2-point linear extrapolation, not full run | 0% / 8.0 GB |
+| Official | Large | `RC.bin.bigc` (all 201 bins) | 0 | 60.83 | Aborted: `vector memory limit of 4.9 Gb reached` | 0% / 8.0 GB |
+| C++ | Large | `pdist.big` | 0 | 2.53 | Full run | 0% / 8.0 GB |
+| C++ | Large | `icamp.big` (`rand = 1000`) | 0 | 1,306.58 | Full run | 0% / 8.0 GB |
