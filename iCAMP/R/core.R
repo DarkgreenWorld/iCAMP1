@@ -6,6 +6,53 @@
 # options(iCAMP.legacy = FALSE) switches the corrections on, see NEWS.md.
 .legacy <- function() !identical(getOption("iCAMP.legacy"), FALSE)
 
+# Opt-in C++ acceleration for non-Bray taxonomic metrics / transform.method (default FALSE).
+.cpp_taxo <- function() isTRUE(getOption("iCAMP.cpp.taxo"))
+
+# Opt-in C++ acceleration for R edge-case inputs (table/xtabs/named dimnames, single-species
+# exclude.conspecifics, duplicate species across bins; default FALSE).
+.cpp_edge <- function() isTRUE(getOption("iCAMP.cpp.edge"))
+
+.taxo_custom_warn <- function() {
+  warning(
+    "Custom R function transform.method detected under options(iCAMP.cpp.taxo = TRUE): ",
+    "OpenMP C++ threads cannot safely invoke user-defined R functions directly. ",
+    "transform.method() will run sequentially on the R main thread between C++ OpenMP sampling/distance batches ",
+    "(ensure it is side-effect-free; set options(iCAMP.cpp.taxo = FALSE) to use the original R fallback).",
+    call. = FALSE
+  )
+}
+
+.VEGDIST_METHODS <- c(
+  "manhattan", "euclidean", "canberra", "bray", "kulczynski",
+  "gower", "morisita", "horn", "mountford", "jaccard",
+  "raup", "binomial", "chao", "altGower", "cao",
+  "mahalanobis", "clark", "chisq", "chord", "hellinger",
+  "aitchison", "robust.aitchison"
+)
+.resolve_vegdist <- function(method) {
+  if (!.str1(method)) return(NA_integer_)
+  if (identical(method, "euclidian")) method <- "euclidean"
+  m <- pmatch(method, .VEGDIST_METHODS)
+  if (is.na(m)) NA_integer_ else as.integer(m)
+}
+
+.DECOSTAND_METHODS <- c(
+  "total", "max", "frequency", "normalize", "range",
+  "rank", "rrank", "standardize", "pa", "chi.square",
+  "hellinger", "log", "clr", "rclr"
+)
+.resolve_decostand <- function(method, logbase = 2) {
+  if (is.null(method)) return(0L)
+  if (is.function(method)) return(-1L)
+  if (!.str1(method)) return(NA_integer_)
+  # Match against vegan 2.6.10's full list (including row-dropping "alr") so prefixes stay exact
+  m <- pmatch(method, c(.DECOSTAND_METHODS, "alr"))
+  if (is.na(m) || m > length(.DECOSTAND_METHODS)) return(NA_integer_)
+  if (m == 12L && !(.num1(logbase) && is.finite(logbase) && logbase > 0 && logbase != 1)) return(NA_integer_)
+  as.integer(m)
+}
+
 .onUnload <- function(libpath) {
   .cl_stop()
   library.dynam.unload("iCAMP", libpath)
@@ -67,6 +114,7 @@
 .str1 <- function(x) is.character(x) && length(x) == 1 && !is.na(x)
 .one_of <- function(x, set) !.legacy() || (is.character(x) && length(x) > 0 && x[1] %in% set)
 .std_names <- function(x) is.character(x) && is.null(attributes(x)) && length(x) > 0 && !anyNA(x) && all(nzchar(x)) && !anyDuplicated(x)
+.std_names_dup <- function(x) is.character(x) && is.null(attributes(x)) && length(x) > 0 && !anyNA(x) && all(nzchar(x))
 # names of the species of a big matrix: numbers if read from a file with ids like 1, 2, 3
 .std_ids <- function(x) {
   !.legacy() || .std_names(if (is.null(attributes(x)) && (is.integer(x) || (is.double(x) && all(is.finite(x)) && all(x == trunc(x) & abs(x) < 1e15)))) as.character(x) else x)
@@ -150,13 +198,19 @@
     return(identical(class(x), "data.frame") && (.std_names(rn) || (is.integer(rn) && !anyNA(rn) && !anyDuplicated(rn))) && all(names(attributes(x)) %in% c("names", "class", "row.names")) && nrow(x) > 0 &&
              .std_names(names(x)) && all(vapply(x, function(v) is.numeric(v) && .plain(v), TRUE)))
   }
+  if (.cpp_edge()) {
+    is_tab <- inherits(x, "table") && all(class(x) %in% c("xtabs", "table")) && length(dim(x)) == 2L
+    is_mat <- is.matrix(x) && !is.object(x)
+    return((is_mat || is_tab) && is.numeric(x) && .std_names(rownames(x)) && .std_names(colnames(x)))
+  }
   is.matrix(x) && is.numeric(x) && !is.object(x) && is.null(names(dimnames(x))) && .std_names(rownames(x)) && .std_names(colnames(x))
 }
 .std_unit <- function(u) !.legacy() || is.null(u) || (is.numeric(u) && .plain(u))
 # Ids of the bins: v1.9.1 compares an id with all columns of sp.bin, so other columns must not contain any of the ids
-.std_bins <- function(sp.bin) {
+.std_bins <- function(sp.bin, allow.dup = FALSE) {
   if (!.legacy()) return(TRUE)
-  if (!(identical(class(sp.bin), "data.frame") || (is.matrix(sp.bin) && !is.object(sp.bin))) || !nrow(sp.bin) || !ncol(sp.bin) || !.std_names(rownames(sp.bin))) return(FALSE)
+  rn_ok <- if (allow.dup) .std_names_dup(rownames(sp.bin)) else .std_names(rownames(sp.bin))
+  if (!(identical(class(sp.bin), "data.frame") || (is.matrix(sp.bin) && !is.object(sp.bin))) || !nrow(sp.bin) || !ncol(sp.bin) || !rn_ok) return(FALSE)
   col <- lapply(seq_len(ncol(sp.bin)), function(k) sp.bin[, k])
   if (!all(vapply(col, function(v) (is.numeric(v) || is.character(v) || identical(class(v), "factor")) && is.null(dim(v)) && !anyNA(v) &&
                     (!is.numeric(v) || (.plain(v) && all(is.finite(v)) && all(v == trunc(v) & abs(v) < 1e15))), TRUE))) return(FALSE)
@@ -244,7 +298,15 @@
 .bin_cols <- function(sp.bin, bin.lev, sp) lapply(unname(split(rownames(sp.bin), factor(sp.bin[, 1], levels = bin.lev))), match, sp)
 # a species is in several bins, or several times in one bin
 .in_two_bins <- function(cols) { x <- unlist(cols); anyDuplicated(x[!is.na(x)]) > 0 }
-.as_comm <- function(x) if (is.data.frame(x)) as.matrix(x, rownames.force = TRUE) else x
+.as_comm <- function(x) {
+  if (is.data.frame(x)) return(as.matrix(x, rownames.force = TRUE))
+  if (.cpp_edge() && (inherits(x, "table") || !is.null(names(dimnames(x))))) {
+    d <- dim(x); dn <- dimnames(x)
+    x <- unclass(x)
+    attributes(x) <- list(dim = d, dimnames = if (is.null(dn)) NULL else unname(dn))
+  }
+  x
+}
 # names of the samples in results made with as.matrix() in v1.9.1, which drops automatic row names
 .plain_names <- function(x) rownames(if (is.data.frame(x)) as.matrix(x) else x)
 
@@ -307,7 +369,7 @@
   if (!.std_unit(unit.sum) || (.legacy() && correct.special && ((!mntd && detail.null && special.method == "Simple") || (mntd && sig.index == "bNTI")))) return(NULL)
   ns <- rowSums(comm > 0)
   if (mntd && !weighted && sum(ns == 0) > 1) return(NULL)
-  if (exclude && any(ns == 1)) return(NULL)
+  if (exclude && any(ns == 1) && !.cpp_edge()) return(NULL)
   w <- .phylo_weights(comm, metric, weighted, unit.sum)
   if (!.good(w)) return(NULL)
   storage.mode(w) <- "double"; storage.mode(dis) <- "double"
@@ -363,7 +425,7 @@
   if (!(is.matrix(comm) && nrow(comm) > 1 && ncol(comm) > 1 && .good(comm) && .good_unit(unit.sum, nrow(comm)) &&
         .good_ratio(comm, unit.sum))) return(NULL)
   if (is.null(rownames(comm)) || anyDuplicated(rownames(comm)) || anyDuplicated(colnames(comm))) return(NULL)
-  if (exclude || (mntd && !weighted) || (!is.null(unit.sum) && any(unit.sum == 0))) return(NULL)
+  if ((exclude && !.cpp_edge()) || (mntd && !weighted) || (!is.null(unit.sum) && any(unit.sum == 0))) return(NULL)
   if (!.std_unit(unit.sum) || !.std_bins(sp.bin)) return(NULL)
   bin.lev <- levels(as.factor(sp.bin[, 1])); nb <- length(bin.lev)
   # Settings with which v1.9.1 stops: bin ids other than 1..n, a single bin (bMPD), sig.index "bNTI", and the details
@@ -388,7 +450,7 @@
   if (nrow(perm) < rand) { perm <- rbind(perm, seq_len(n)); rand <- nrow(perm) }
   message("Now randomizing ", if (mntd) "betaMNTD" else "betaMPD", " across all bins. Begin at ", date(), ".")
   r <- .across_null_cpp(com, cols, ds, perm, if (is.null(unit.sum)) numeric(0) else rep_len(as.numeric(unit.sum), N),
-                        mntd, weighted, .is_ses(sig.index), detail.null, .nthread(nworker))
+                        mntd, weighted, exclude, .is_ses(sig.index), detail.null, .nthread(nworker))
   .across_out(metric, r, nm, sig.index, output.obs, detail.null, if (correct.special) function(u, index) {
     cu <- comm[, cols[[u]], drop = FALSE]; d <- ds[[u]]; dimnames(d) <- list(colnames(cu), colnames(cu))
     .fix_special(metric, cu, d, r[[u]], index, nworker, weighted, rand, sig.index, unit.sum, detail.null,
@@ -483,16 +545,12 @@
 # both are plain FALSE: only the matrices of the index are needed. detail is evaluated first
 .neither <- function(detail, output) .flag(detail) && !detail && .flag(output) && !output
 
-## Bray-Curtis null model --------------------------------------------------------------------------
+## Taxonomic null model (Bray-Curtis fast path + opt-in general vegan C++ path) ---------------------
 # com: samples x species; bins: list of columns of com; samples: rows to be compared; fin: applied to the result of each bin
 .rc_core <- function(com, bins, rand, nworker, unit.sum, prob.ab, sig.index, detail.null, dirichlet,
-                     single.bin, samples = seq_len(nrow(com)), cm = NULL, fin = identity) {
+                     single.bin, samples = seq_len(nrow(com)), cm = NULL, fin = identity,
+                     taxo.metric = "bray", transform.method = NULL, logbase = 2, na.zero = TRUE) {
   N <- nrow(com); Si <- rowSums(com > 0); Ni <- rowSums(com)
-  place <- function(P, bins) {
-    bin <- rep(-1L, P); pos <- integer(P)
-    for (u in seq_along(bins)) { bin[bins[[u]]] <- u - 1L; pos[bins[[u]]] <- seq_along(bins[[u]]) - 1L }
-    list(bin, pos)
-  }
   group <- integer(N)
   if (is.null(cm)) {
     prob.sp <- colSums(com > 0); ab <- matrix(prob.ab[seq_len(ncol(com))])
@@ -501,7 +559,6 @@
     prob.sp <- t(cm$freq); prob.ab <- cm$ab0
   }
   size <- dim(ab); prob.sp <- matrix(as.numeric(prob.sp), nrow(ab)); ab <- matrix(as.numeric(ab), nrow(ab)); dim(ab) <- dim(prob.sp) <- size
-  metric <- if (!is.null(unit.sum)) 0L else if (single.bin) 2L else if (.legacy()) 1L else 3L
   us <- if (is.null(unit.sum)) numeric(0) else rep_len(as.numeric(unit.sum), N)
   inj <- NULL
   hook <- getOption("iCAMP.debug.community")          # tests only: random communities from outside
@@ -516,23 +573,83 @@
   ses <- .is_ses(sig.index); force(detail.null); nt <- .nthread(nworker)
   # So many bins at once that their counters take up to 0.8 GB. The random communities depend on the seed, the randomization and the
   # sample only: they are the same for the next bins.
-  n <- length(samples); size <- getOption("iCAMP.debug.block")
-  if (is.null(size)) size <- if (.flag(detail.null) && !detail.null) max(1, floor(8e8 / (n * (n - 1) / 2 * if (ses) 95 else 45))) else length(bins)
+  n <- length(samples); bsize <- getOption("iCAMP.debug.block")
+  if (is.null(bsize)) bsize <- if (.flag(detail.null) && !detail.null) max(1, floor(8e8 / (n * (n - 1) / 2 * if (ses) 95 else 45))) else length(bins)
+  nbins_all <- if (is.null(cm)) bins else cm$bins
   out <- vector("list", length(bins))
-  for (u in if (length(bins)) split(seq_along(bins), (seq_along(bins) - 1) %/% size) else list(integer(0))) {
-    at <- place(ncol(com), bins[u]); at0 <- if (is.null(cm)) at else place(ncol(cm$freq), cm$bins[u])
-    r <- .rc_null_cpp(com, at[[1]], at[[2]], at0[[1]], at0[[2]], if (is.null(cm)) lengths(bins[u]) else pmax(lengths(bins[u]), lengths(cm$bins[u])), us, metric, prob.sp, ab,
-                      group, as.integer(Si), as.numeric(Ni), dirichlet, legacy, rand, seed, ses, detail.null, as.integer(samples), nt, inj)
-    out[u] <- lapply(r, fin)
+  std_bray <- identical(taxo.metric, "bray") && is.null(transform.method)
+  if (std_bray) {
+    metric <- if (!is.null(unit.sum)) 0L else if (single.bin) 2L else if (.legacy()) 1L else 3L
+    for (u in if (length(bins)) split(seq_along(bins), (seq_along(bins) - 1) %/% bsize) else list(integer(0))) {
+      r <- .rc_null_cpp(com, bins[u], nbins_all[u], us, metric, prob.sp, ab,
+                        group, as.integer(Si), as.numeric(Ni), dirichlet, legacy, rand, seed, ses, detail.null, as.integer(samples), nt, inj)
+      out[u] <- lapply(r, fin)
+    }
+    return(out)
   }
-  out
+  vm <- .resolve_vegdist(taxo.metric)
+  dm <- .resolve_decostand(transform.method, logbase)
+  if (dm >= 0L) {
+    for (u in if (length(bins)) split(seq_along(bins), (seq_along(bins) - 1) %/% bsize) else list(integer(0))) {
+      r <- .rc_taxo_null_cpp(com, bins[u], nbins_all[u], vm, dm, as.numeric(logbase), isTRUE(na.zero),
+                             prob.sp, ab, group, as.integer(Si), as.numeric(Ni), dirichlet, legacy,
+                             rand, seed, ses, detail.null, nt, inj)
+      out[u] <- lapply(r, fin)
+    }
+    return(out)
+  }
+  # Custom R function transform.method: OpenMP C++ threads cannot safely call back into R, so draw in C++ OpenMP
+  # batches, emit a safety warning, transform on the R main thread, then compute vegdist and Accum in C++ OpenMP.
+  .taxo_custom_warn()
+  as_num_mat <- function(x) {
+    if (is.data.frame(x)) x <- as.matrix(x, rownames.force = TRUE)
+    if (!is.matrix(x) || !is.numeric(x)) stop("transform.method must return a numeric matrix or data.frame.")
+    storage.mode(x) <- "double"
+    x
+  }
+  remap_bins <- function(b_list, src_cn, dst_cn, dst_nc) {
+    if (single.bin) return(list(seq_len(dst_nc)))
+    if (identical(dst_cn, src_cn) || (is.null(dst_cn) && dst_nc == length(src_cn))) return(b_list)
+    if (is.null(dst_cn)) stop("custom transform.method changed columns without preserving colnames.")
+    mp <- match(src_cn, dst_cn)
+    res <- lapply(b_list, function(b) mp[b])
+    if (anyNA(unlist(res))) stop("custom transform.method dropped species required by sp.bin.")
+    res
+  }
+  obs_t <- as_num_mat(transform.method(com))
+  if (nrow(obs_t) != N) stop("custom transform.method changed the number of samples.")
+  obins_t <- remap_bins(bins, colnames(com), colnames(obs_t), ncol(obs_t))
+  xp <- .rc_taxo_custom_init_cpp(obs_t, obins_t, vm, isTRUE(na.zero), rand, ses, detail.null, nt)
+  rn <- rownames(com); cn <- if (is.null(cm)) colnames(com) else colnames(cm$freq)
+  P <- nrow(prob.sp)
+  it_batch <- max(1L, min(rand, max(8L, 4L * nt), as.integer(floor(1.28e8 / max(1, as.double(N) * P * 8)))))
+  b0 <- 0L
+  while (b0 < rand) {
+    cnt <- min(it_batch, rand - b0)
+    raw_mats <- if (!is.null(inj)) inj[(b0 + 1L):(b0 + cnt)] else
+      .rc_draw_batch_cpp(N, P, prob.sp, ab, group, as.integer(Si), as.numeric(Ni), dirichlet, legacy, b0, cnt, seed, nt)
+    t_mats <- vector("list", cnt)
+    for (q in seq_len(cnt)) {
+      m <- raw_mats[[q]]
+      dimnames(m) <- list(rn, cn)
+      tm <- as_num_mat(transform.method(m))
+      if (nrow(tm) != N) stop("custom transform.method changed the number of samples.")
+      t_mats[[q]] <- tm
+    }
+    nbins_t <- remap_bins(nbins_all, cn, colnames(t_mats[[1]]), ncol(t_mats[[1]]))
+    .rc_taxo_custom_add_cpp(xp, t_mats, nbins_t, vm, isTRUE(na.zero), b0, nt)
+    b0 <- b0 + cnt
+  }
+  lapply(.rc_taxo_custom_pack_cpp(xp), fin)
 }
-.rc_fast_ok <- function(com, unit.sum, prob.ab, na.zero, taxo.metric, transform.method, dirichlet) {
-  .rc_com_ok(com, unit.sum, na.zero, taxo.metric, transform.method) && length(prob.ab) >= ncol(com) && .good(prob.ab) &&
+.rc_fast_ok <- function(com, unit.sum, prob.ab, na.zero, taxo.metric, transform.method, dirichlet, logbase = 2) {
+  .rc_com_ok(com, unit.sum, na.zero, taxo.metric, transform.method, logbase) && length(prob.ab) >= ncol(com) && .good(prob.ab) &&
     .rc_prob_ok(prob.ab[seq_len(ncol(com))][colSums(com > 0) > 0], dirichlet) && .rc_count_ok(com, dirichlet)
 }
-.rc_com_ok <- function(com, unit.sum, na.zero, taxo.metric, transform.method) {
-  identical(taxo.metric, "bray") && is.null(transform.method) && isTRUE(na.zero) && is.matrix(com) && ncol(com) > 1 && nrow(com) > 1 &&
+.rc_com_ok <- function(com, unit.sum, na.zero, taxo.metric, transform.method, logbase = 2) {
+  std_bray <- identical(taxo.metric, "bray") && is.null(transform.method)
+  taxo_ok <- std_bray || (.cpp_taxo() && !is.na(.resolve_vegdist(taxo.metric)) && !is.na(.resolve_decostand(transform.method, logbase)))
+  taxo_ok && isTRUE(na.zero) && is.matrix(com) && ncol(com) > 1 && nrow(com) > 1 &&
     .good(com) && .good_unit(unit.sum, nrow(com)) && !anyDuplicated(colnames(com)) && .std_unit(unit.sum) &&
     .good_ratio(com, unit.sum, if (.legacy()) 1e40 else 1e300)
 }

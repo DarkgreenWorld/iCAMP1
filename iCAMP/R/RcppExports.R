@@ -13,16 +13,16 @@
     .Call(`_iCAMP_within_null_cpp`, w, D, perm, mntd, unweighted, exclude, moments, keep, nthread)
 }
 
-.across_null_cpp <- function(com, bins, Ds, perm, usum, mntd, weighted, moments, keep, nthread) {
-    .Call(`_iCAMP_across_null_cpp`, com, bins, Ds, perm, usum, mntd, weighted, moments, keep, nthread)
+.across_null_cpp <- function(com, bins, Ds, perm, usum, mntd, weighted, exclude, moments, keep, nthread) {
+    .Call(`_iCAMP_across_null_cpp`, com, bins, Ds, perm, usum, mntd, weighted, exclude, moments, keep, nthread)
 }
 
 .single_null_cpp <- function(w, D, perm, mntd, weighted, nthread) {
     .Call(`_iCAMP_single_null_cpp`, w, D, perm, mntd, weighted, nthread)
 }
 
-.rc_null_cpp <- function(com, bin, pos, nbin, npos, binsize, usum, metric, prob_sp, prob_ab, group, Si, Ni, dirichlet, plus1, rand, seed, moments, keep, samples, nthread, inject) {
-    .Call(`_iCAMP_rc_null_cpp`, com, bin, pos, nbin, npos, binsize, usum, metric, prob_sp, prob_ab, group, Si, Ni, dirichlet, plus1, rand, seed, moments, keep, samples, nthread, inject)
+.rc_null_cpp <- function(com, obins, nbins, usum, metric, prob_sp, prob_ab, group, Si, Ni, dirichlet, plus1, rand, seed, moments, keep, samples, nthread, inject) {
+    .Call(`_iCAMP_rc_null_cpp`, com, obins, nbins, usum, metric, prob_sp, prob_ab, group, Si, Ni, dirichlet, plus1, rand, seed, moments, keep, samples, nthread, inject)
 }
 
 .guard_test_cpp <- function(n, bad, nthread) {
@@ -51,6 +51,34 @@
 
 .pool_null_cpp <- function(com, group, gcol, pool, draw, T, obin, oid, nbin, nid, dist, usum, mntd, weighted, exclude, single, rand, moments, keep, nthread) {
     .Call(`_iCAMP_pool_null_cpp`, com, group, gcol, pool, draw, T, obin, oid, nbin, nid, dist, usum, mntd, weighted, exclude, single, rand, moments, keep, nthread)
+}
+
+.decostand_cpp <- function(x, method, logbase) {
+    .Call(`_iCAMP_decostand_cpp`, x, method, logbase)
+}
+
+.vegdist_cpp <- function(x, method, na_zero, nthread) {
+    .Call(`_iCAMP_vegdist_cpp`, x, method, na_zero, nthread)
+}
+
+.rc_draw_batch_cpp <- function(N, P, prob_sp, prob_ab, group, Si, Ni, dirichlet, plus1, it0, count, seed, nthread) {
+    .Call(`_iCAMP_rc_draw_batch_cpp`, N, P, prob_sp, prob_ab, group, Si, Ni, dirichlet, plus1, it0, count, seed, nthread)
+}
+
+.rc_taxo_null_cpp <- function(com, obins, nbins, veg_method, deco_method, logbase, na_zero, prob_sp, prob_ab, group, Si, Ni, dirichlet, plus1, rand, seed, moments, keep, nthread, inject) {
+    .Call(`_iCAMP_rc_taxo_null_cpp`, com, obins, nbins, veg_method, deco_method, logbase, na_zero, prob_sp, prob_ab, group, Si, Ni, dirichlet, plus1, rand, seed, moments, keep, nthread, inject)
+}
+
+.rc_taxo_custom_init_cpp <- function(obs_com, obins, veg_method, na_zero, rand, moments, keep, nthread) {
+    .Call(`_iCAMP_rc_taxo_custom_init_cpp`, obs_com, obins, veg_method, na_zero, rand, moments, keep, nthread)
+}
+
+.rc_taxo_custom_add_cpp <- function(xp_sexp, t_mats, nbins, veg_method, na_zero, it0, nthread) {
+    invisible(.Call(`_iCAMP_rc_taxo_custom_add_cpp`, xp_sexp, t_mats, nbins, veg_method, na_zero, it0, nthread))
+}
+
+.rc_taxo_custom_pack_cpp <- function(xp_sexp) {
+    .Call(`_iCAMP_rc_taxo_custom_pack_cpp`, xp_sexp)
 }
 
 .tree_ok_cpp <- function(edge, el, ntip, range) {

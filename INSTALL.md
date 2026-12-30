@@ -2,7 +2,7 @@
 
 **English** | [简体中文](docs/zh-CN/INSTALL.md)
 
-This guide covers installation options, side-by-side coexistence with upstream `iCAMP`, verification steps, and troubleshooting for the **iCAMP C++ accelerated release** (package version `1.9.1.9001`, based on official `iCAMP v1.9.1`) on Windows, Linux, and macOS.
+This guide covers installation options, side-by-side coexistence with upstream `iCAMP`, verification steps, and troubleshooting for the **iCAMP C++ accelerated release** (package version `1.9.1.9002`, based on official `iCAMP v1.9.1`) on Windows, Linux, and macOS.
 
 ---
 
@@ -31,7 +31,7 @@ install.packages(c(
   - **Linux**: Install `g++` (GCC >= 7, supporting `-std=c++17` and `-fopenmp`) and standard build utilities (e.g., `build-essential`).
   - **macOS**: Install Xcode Command Line Tools and an OpenMP runtime (e.g., install `libomp` via Homebrew and configure OpenMP flags in `~/.R/Makevars`).
 
-> **Platform Verification Note**: This release has been built and verified across all 29 automated verification suites on **Windows 10 (x64) + R 4.6.2 + Rtools45** (and additionally loaded and tested end-to-end on Windows R 4.3.3 UCRT). Linux and macOS have not yet been tested on live hardware; users on those platforms are advised to install from source and run the smoke test in Section 4.
+> **Platform Verification Note**: This release has been verified on **Windows (x64)** under **R 4.6.2 + Rtools45** (29 core automated verification suites) and **R 4.3.3 UCRT + Rtools43 (GCC 12.3.0)** (precompiled Windows binary and extended C++ switch verification). Linux and macOS have not yet been tested on live hardware; users on those platforms are advised to install from source and run the smoke test in Section 4.
 
 ---
 
@@ -48,11 +48,11 @@ remotes::install_github("DarkgreenWorld/iCAMP1", ref = "cpp", subdir = "iCAMP")
 
 ### Option 2: Windows Precompiled Binary Package
 
-No Rtools required. Intended for Windows (x64) UCRT builds of R (compiled natively on `R 4.6.2`; other UCRT releases such as `R 4.3.x`, `4.4.x`, and `4.5.x` typically load cleanly with only a build-version notice). Download `packages/iCAMP_1.9.1.9001.zip` from this repository and run in R:
+No Rtools required. Intended for Windows (x64) UCRT builds of R (`packages/iCAMP_1.9.1.9002.zip` is compiled on `R 4.3.3 UCRT` + `Rtools43`; other UCRT releases such as `R 4.4.x`, `4.5.x`, and `4.6.x` typically load cleanly with only a build-version notice). Download `packages/iCAMP_1.9.1.9002.zip` from this repository and run in R:
 
 ```r
 install.packages(
-  "path/to/packages/iCAMP_1.9.1.9001.zip",
+  "path/to/packages/iCAMP_1.9.1.9002.zip",
   repos = NULL,
   type  = "win.binary"
 )
@@ -68,11 +68,11 @@ install.packages(
 install.packages("BH")
 ```
 
-2. Install from `packages/iCAMP_1.9.1.9001.tar.gz`:
+2. Install from `packages/iCAMP_1.9.1.9002.tar.gz`:
 
 ```r
 install.packages(
-  "path/to/packages/iCAMP_1.9.1.9001.tar.gz",
+  "path/to/packages/iCAMP_1.9.1.9002.tar.gz",
   repos = NULL,
   type  = "source"
 )
@@ -98,7 +98,7 @@ dir.create(cpp_lib, recursive = TRUE, showWarnings = FALSE)
 
 # 2. Install into the dedicated library (for source installs, use type = "source" and .tar.gz)
 install.packages(
-  "path/to/packages/iCAMP_1.9.1.9001.zip",
+  "path/to/packages/iCAMP_1.9.1.9002.zip",
   lib   = cpp_lib,
   repos = NULL,
   type  = "win.binary"
@@ -108,7 +108,7 @@ install.packages(
 
 # 3. Load explicitly via lib.loc
 library(iCAMP, lib.loc = cpp_lib)
-packageVersion("iCAMP")  # should return '1.9.1.9001'
+packageVersion("iCAMP")  # should return '1.9.1.9002'
 ```
 
 To switch back to the official `iCAMP` package, restart your R session and run `library(iCAMP)`.
@@ -121,7 +121,7 @@ Run the built-in smoke test below to confirm that the compiled C++ library and m
 
 ```r
 library(iCAMP)
-stopifnot(packageVersion("iCAMP") == "1.9.1.9001")
+stopifnot(packageVersion("iCAMP") == "1.9.1.9002")
 
 data(example.data)
 tmp_pd <- tempfile("icamp_pd_")
@@ -152,15 +152,21 @@ Successful execution printing the 5 community assembly process proportions (summ
 
 The `tests/` directory contains the full equivalence and benchmark verification scripts along with read-only fixtures (`tests/fixtures/`, verifiable via `checksums.sha256`). To re-run the verification suite locally:
 
-1. Install official `iCAMP 1.9.1` and `iCAMP 1.9.1.9001` into separate R library directories;
+1. Install official `iCAMP 1.9.1` and `iCAMP 1.9.1.9002` into separate R library directories;
 2. Set the environment variable `ICAMP_ROOT` to the repository root, configure the library paths in `tests/run_all_verification.R`, and execute the verification runner.
+
+To verify the optional extended switches (`iCAMP.cpp.taxo` and `iCAMP.cpp.edge`) standalone on synthetic and built-in `example.data`:
+
+```bash
+Rscript tests/test_extended_cpp.R
+```
 
 ---
 
 ## 6. Troubleshooting
 
-1. **Warning on load: `package 'iCAMP' was built under R version 4.6.2`**
-   - This is a standard R notice when loading a binary package built under R 4.6.2 on R 4.3/4.4/4.5. If the smoke test in Section 4 succeeds, the package is safe to use. To eliminate the warning or resolve any ABI mismatch, reinstall from source.
+1. **Warning on load: `package 'iCAMP' was built under R version 4.3.3`**
+   - This is a standard R notice when loading a binary package built under R 4.3.3 UCRT on newer R versions (e.g., R 4.4/4.5/4.6). If the smoke test in Section 4 succeeds, the package is safe to use. To eliminate the warning or resolve any ABI mismatch, reinstall from source.
 2. **Source build fails with missing `boost/...` headers**
    - Run `install.packages("BH")` and retry the source installation.
 3. **Windows source build reports `Rtools is required to build R packages`**

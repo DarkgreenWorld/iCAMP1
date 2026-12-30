@@ -1,12 +1,12 @@
 # iCAMP-Cpp：iCAMP 核心算法的 C++ 高性能实现
 
 [![Base Version](https://img.shields.io/badge/Base-iCAMP%201.9.1-blue)](#)
-[![Package Version](https://img.shields.io/badge/Version-1.9.1.9001-green)](#)
+[![Package Version](https://img.shields.io/badge/Version-1.9.1.9002-green)](#)
 [![License](https://img.shields.io/badge/License-GPL--2-lightgrey)](../../LICENSE)
 
 [English](../../README.md) | **简体中文**
 
-本分支（`cpp`）是基于群落组装机制分析工具包 **iCAMP**（[Ning et al., 2020, *Nature Communications*](https://doi.org/10.1038/s41467-020-18560-z)）官方 `v1.9.1` 版本的非官方 **C++17（Rcpp + OpenMP）** 高性能重写版本（包版本号 `1.9.1.9001`）。上游原始 R 仓库（[DaliangNing/iCAMP1](https://github.com/DaliangNing/iCAMP1)）完整保留于 `master` 分支。
+本分支（`cpp`）是基于群落组装机制分析工具包 **iCAMP**（[Ning et al., 2020, *Nature Communications*](https://doi.org/10.1038/s41467-020-18560-z)）官方 `v1.9.1` 版本的非官方 **C++17（Rcpp + OpenMP）** 高性能重写版本（包版本号 `1.9.1.9002`）。上游原始 R 仓库（[DaliangNing/iCAMP1](https://github.com/DaliangNing/iCAMP1)）完整保留于 `master` 分支。
 
 本实现将系统发育距离计算、谱系分箱、谱系与分类零模型随机化及结果聚合等核心计算模块重写为多线程 C++ 内核，在**完全保持原有 R 函数名、参数签名、返回结构及默认数值行为兼容**的前提下，实现了数十倍至数百倍的计算提速，并大幅降低了大规模数据集的内存占用。
 
@@ -22,7 +22,7 @@
 |---|---|
 | 谱系树与距离矩阵 | `pdist.big`, `pdist.p`, `tree.path`, `tree.droot`, `maxbigm`, `taxa.binphy.big`, `taxa.binphy.big.cm` |
 | 系统发育多样性与零模型 | `bNRIn.p`, `bNTIn.p`, `NRI.p`, `NTI.p`, `bNRI.bin.big`, `bNTI.bin.big`, `bNTI.big`, `bmntd`, `bmntd.big`, `mntdn` |
-| 分类学零模型（Bray–Curtis） | `RC.pc`, `RC.bin.bigc` |
+| 分类学零模型 | `RC.pc`, `RC.bin.bigc`（默认加速 Bray–Curtis；开启 `options(iCAMP.cpp.taxo = TRUE)` 后覆盖全部 22 种 `vegdist` 距离与 14 种 `decostand` / 自定义 `transform.method`） |
 | 多元群落（Metacommunity）系列 | `bNRI.cm`, `bNTI.cm`, `bNRI.big.cm`, `bNTI.big.cm`, `bNRI.bin.cm`, `bNTI.bin.cm`, `NRI.cm`, `NTI.cm`, `NRI.cm.big`, `NTI.cm.big`, `RC.cm`, `RC.bin.cm` |
 | 端到端分析主流程 | `icamp.big`（全核心环节加速）；`icamp.cm`, `icamp.cm2`, `qpen.cm`（底层零模型与分箱全部加速，外层流程编排保留原版 R 结构） |
 
@@ -45,7 +45,7 @@ install.packages(c(
 remotes::install_github("DarkgreenWorld/iCAMP1", ref = "cpp", subdir = "iCAMP")
 ```
 
-Windows 用户若未安装 Rtools，也可直接下载 `packages/iCAMP_1.9.1.9001.zip` 本地安装（详见 [INSTALL.md](INSTALL.md)）。
+Windows 用户若未安装 Rtools，也可直接下载 `packages/iCAMP_1.9.1.9002.zip` 本地安装（详见 [INSTALL.md](INSTALL.md)）。
 
 ### 基本用法
 
@@ -53,7 +53,7 @@ Windows 用户若未安装 Rtools，也可直接下载 `packages/iCAMP_1.9.1.900
 
 ```r
 library(iCAMP)
-packageVersion("iCAMP")  # 应输出 '1.9.1.9001'
+packageVersion("iCAMP")  # 应输出 '1.9.1.9002'
 
 set.seed(123)
 res <- icamp.big(
@@ -107,17 +107,31 @@ options(iCAMP.threads = 8)
 
 ---
 
-## 5. C++ 快速路径与自动回退机制
+## 5. C++ 快速路径、扩展加速开关与自动回退机制
 
-各函数入口会对输入参数与数据规范性进行检查；**常规规整数据全部命中 C++ 快速路径**，以下罕见或非常规输入会自动交回保留的 `v1.9.1` 原版 R 代码（[iCAMP/R/legacy_v191.R](../../iCAMP/R/legacy_v191.R)）执行，以保证行为 100% 兼容（无 C++ 提速）：
+各函数入口会对输入参数与数据规范性进行检查；**常规规整数据全部命中 C++ 快速路径**，罕见或非常规输入默认自动回退至保留的 `v1.9.1` 原版 R 代码（[iCAMP/R/legacy_v191.R](../../iCAMP/R/legacy_v191.R)）执行，以保证结果完全兼容。
 
-- 使用非 `"bray"` 分类学距离（`taxo.metric != "bray"`）或指定了 `transform.method`；
+### 5.1 可选扩展 C++ 加速开关
+
+提供两个独立的可选开关（默认均为 **`FALSE`**），供需要加速扩展分类学指标或特定边角输入的用户显式启用：
+
+- **`options(iCAMP.cpp.taxo = TRUE)` — 非 Bray 分类学距离与 `transform.method` 加速**
+  - 在 `RC.pc`、`RC.bin.bigc`、`RC.cm`、`RC.bin.cm` 及上层流程（`icamp.big`、`icamp.cm`、`icamp.cm2`、`qpen`、`qpen.cm`）中启用 C++17 + OpenMP 加速，覆盖全部 **22 种 `vegan::vegdist()` 距离指标** 与 **14 种保持样本数的 `vegan::decostand()` 变换**（并为自定义 R `transform.method` 函数提供主线程安全批处理 C++ 抽样/算距路径；会删减样本行的 `"alr"` 自动回退至 R）。
+  - **自定义 R 函数警告**：当传入**自定义 R 函数**作为 `transform.method` 时，由于 OpenMP C++ 多线程无法安全回调用户自定义 R 函数，运行时会输出警告，并在 C++ 并行批次之间于 R 主线程顺序执行该函数（请确保自定义函数无副作用）。
+- **`options(iCAMP.cpp.edge = TRUE)` — 3 类 R 边角输入加速**
+  - 在保持与原版 `v1.9.1` 分析结果严格等价的前提下，使以下 3 类边角输入直接命中 C++ 快速路径：
+    1. `table()` / `xtabs()` 对象及 `dimnames` 自带维度名属性的矩阵；
+    2. 含单物种样本且设置 `exclude.conspecifics = TRUE`（`bmntd`、`bmntd.big`、`bNTIn.p`、`bNTI.bin.big`、`bNTI.big`、`bNTI.cm`、`bNTI.big.cm`、`bNTI.bin.cm`），精确对齐原版 `Inf` / `NaN` / `NA` 分析结果；
+    3. `sp.bin` 中同一物种被重复归入多个 bin（或在同 bin 内重复出现）的情形（`RC.bin.bigc` / `RC.bin.cm`）。
+
+### 5.2 自动回退情形
+
+以下情形会自动回退至原版 `v1.9.1` R 代码执行：
+
 - 群落矩阵或距离矩阵含 `NA`/`NaN`/`Inf`、负值，或设置 `na.zero = FALSE`；
-- 存在单物种样本且设置 `exclude.conspecifics = TRUE`；
 - 距离值或相对丰度落在 `(0, 1e-40)` 极小区间，或 `big.matrix` 非双精度/非对称；
-- 群落表为 `table()` / `xtabs()` 对象，或矩阵 `dimnames` 自带维度名属性（先执行 `as.data.frame.matrix(x)` 转换即可命中 C++ 路径）；
 - `options(matprod)` 非 `"default"` / `"blas"`；
-- `sp.bin` 中同一物种被重复归入多个 bin（`RC.bin.bigc` / `RC.bin.cm`）。
+- 第 5.1 节所述场景在其对应扩展开关为默认的 `FALSE` 时。
 
 ---
 
@@ -142,15 +156,15 @@ options(iCAMP.threads = 8)
 | 目录 / 文件 | 说明 |
 |---|---|
 | `iCAMP/` | R 包完整源码（`src/` 为 C++17 核心，`R/` 为分发层与 `legacy_v191.R`，`NEWS.md` 为变更日志） |
-| `packages/` | 预打包发行文件（Windows 二进制包 `iCAMP_1.9.1.9001.zip` 与跨平台源码包 `iCAMP_1.9.1.9001.tar.gz`） |
+| `packages/` | 预打包发行文件（Windows 二进制包 `iCAMP_1.9.1.9002.zip` 与跨平台源码包 `iCAMP_1.9.1.9002.tar.gz`） |
 | `Examples/` | 上游官方教学示例数据与脚本（`SimpleOTU/`、`Debug/`） |
-| `docs/` | 英文技术报告与验证日志（`logs/`）；完整简体中文文档统一存放于 `docs/zh-CN/`（含 [audit_report.md](audit_report.md)、[benchmark.md](benchmark.md)、[decisions.md](decisions.md)、[progress.md](progress.md) 等） |
-| `tests/` | 自动化等价性验证脚本、测试数据与原版参考输出（`fixtures/`，均为合成测试数据或上游公开数据集，含 SHA-256 校验清单）以及最终验收报告（`reports/20261228-035300/`） |
+| `docs/` | 技术报告（[audit_report.md](audit_report.md)、[benchmark.md](benchmark.md)、[decisions.md](decisions.md)、[progress.md](progress.md)）与验证日志（`logs/`） |
+| `tests/` | 自动化验证脚本、测试基准（`fixtures/`）与验收报告（`reports/20261228-035300/`） |
 | `tools/` | 编译、检查与 `legacy_v191.R` 生成辅助脚本 |
-| [INSTALL.md](INSTALL.md) | 详细安装、多版本共存与常见问题排查指南（英文版：[INSTALL.md](../../INSTALL.md)） |
+| [INSTALL.md](INSTALL.md) | 安装、多版本共存与常见问题排查指南 |
 | `LICENSE` | GPL-2 开源许可证 |
 
-> **数据说明**：本仓库 `Examples/` 与 `tests/fixtures/` 中仅包含官方示例数据、上游公开发表数据集及合成测试基准，不含任何未公开实验数据。
+> **数据说明**：本仓库 `Examples/` 与 `tests/fixtures/` 中的数据均来自上游官方示例、公开发表数据集及合成测试基准。
 
 ---
 

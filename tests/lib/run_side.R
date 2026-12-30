@@ -3,7 +3,7 @@ a <- commandArgs(TRUE); side <- a[1]; ids <- as.integer(a[2]):as.integer(a[3]); 
 root <- Sys.getenv("ICAMP_ROOT", "D:/iCAMP-Cpp")
 lib <- Sys.getenv("ICAMP_TESTLIB", file.path(root, "tests/lib")); source(file.path(lib, "fake_cluster.R")); source(file.path(lib, "cases.R"))
 suppressPackageStartupMessages(library(iCAMP, lib.loc = file.path(root, if (side == "orig") "Rlib-orig" else Sys.getenv("ICAMP_NEWLIB", "Rlib-new"))))
-stopifnot(as.character(packageVersion("iCAMP")) == if (side == "orig") "1.9.1" else "1.9.1.9001")
+stopifnot(as.character(packageVersion("iCAMP")) == if (side == "orig") "1.9.1" else "1.9.1.9002")
 if (max(ids) > 6000 && min(ids) < 20000 || max(ids) > 30000) source(file.path(lib, "arg_cases.R"))
 if (max(ids) > 20000) source(file.path(lib, "cm_cases.R"))
 wd <- file.path(root, "tmp", paste0("wd_", side, "_", ids[1])); unlink(wd, recursive = TRUE); dir.create(wd, recursive = TRUE)

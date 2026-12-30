@@ -1,3 +1,9 @@
+# iCAMP 1.9.1.9002
+
+## Opt-in extended C++ acceleration
+* `options(iCAMP.cpp.taxo = TRUE)` (default `FALSE`) enables C++17 + OpenMP acceleration for non-Bray taxonomic dissimilarity metrics (all 22 `vegan::vegdist()` methods) and `transform.method` (all 14 sample-preserving `vegan::decostand()` string methods, plus a main-thread-safe batched C++ sampling/distance path for custom R transform functions; row-dropping `"alr"` falls back to R) across `RC.pc`, `RC.bin.bigc`, `RC.cm`, `RC.bin.cm` and pipelines calling them (`icamp.big`, `icamp.cm`, `icamp.cm2`, `qpen`, `qpen.cm`). Passing a custom R function to `transform.method` emits a warning noting that OpenMP C++ threads cannot safely invoke user-defined R functions directly and that the function therefore runs sequentially on the R main thread between C++ batches.
+* `options(iCAMP.cpp.edge = TRUE)` (default `FALSE`) enables C++ acceleration for three R edge cases that otherwise fall back to `v1.9.1` R code: (1) `table()` / `xtabs()` objects and matrices with named `dimnames`; (2) single-species samples with `exclude.conspecifics = TRUE` in `bmntd`, `bmntd.big`, `bNTIn.p`, `bNTI.bin.big`, `bNTI.big`, `bNTI.cm`, `bNTI.big.cm`, `bNTI.bin.cm` (matching `v1.9.1` `Inf`/`NaN`/`NA` analytical results); and (3) duplicate species assigned to multiple bins (or repeated within a bin) in `sp.bin` for `RC.bin.bigc` and `RC.bin.cm`.
+
 # iCAMP 1.9.1.9001
 
 C++ (Rcpp + OpenMP) rewrite of the core of iCAMP 1.9.1. Function names, arguments and output are unchanged.
@@ -89,12 +95,13 @@ C++ (Rcpp + OpenMP) rewrite of the core of iCAMP 1.9.1. Function names, argument
   unchanged to the R code of 1.9.1, so results, warnings and errors are those of 1.9.1.
 * Arguments are evaluated when a function is entered, also those v1.9.1 does not look at with the given settings. This only matters for argument
   expressions with side effects, or which run out of memory or time.
-* Missing or negative values, dissimilarities other than Bray-Curtis, `transform.method`, `na.zero = FALSE`, excluding
-  conspecifics with single-species samples, distances or relative abundances between 0 and 1e-40, rows and columns of the distance matrix in different order, big matrices which are
+* Missing or negative values, `na.zero = FALSE`, distances or relative abundances between 0 and 1e-40, rows and columns of the distance matrix in different order, big matrices which are
   not of type double, or not symmetric, trees with several roots
-  or other defects, tables (`table()`, `xtabs()`) and matrices whose `dimnames` have names, `options(matprod)` other than `"default"` and `"blas"`, species listed more than once in `sp.bin`
-  (`RC.bin.bigc`, `RC.bin.cm`), and a few other
-  rare settings are still computed by the R code of 1.9.1, at its speed. For a table use `as.data.frame.matrix(x)`.
+  or other defects, `options(matprod)` other than `"default"` and `"blas"`, and a few other
+  rare settings are still computed by the R code of 1.9.1, at its speed.
+* By default (`iCAMP.cpp.taxo = FALSE`, `iCAMP.cpp.edge = FALSE`), dissimilarities other than Bray-Curtis, `transform.method`, excluding
+  conspecifics with single-species samples, tables (`table()`, `xtabs()`) and matrices whose `dimnames` have names, and species listed more than once in `sp.bin`
+  (`RC.bin.bigc`, `RC.bin.cm`) also fall back to 1.9.1 R code; see "Options" to opt in to C++ acceleration for these paths. For a table under default settings, use `as.data.frame.matrix(x)`.
 
 ## Other
 * `icamp.big`, `icamp.cm` and `icamp.cm2` rewrite their temporary file at most every 10 minutes while looping over bins, at the end of every

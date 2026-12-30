@@ -1,12 +1,12 @@
 # iCAMP-Cpp: High-Performance C++ Rewrite of iCAMP Core Algorithms
 
 [![Base Version](https://img.shields.io/badge/Base-iCAMP%201.9.1-blue)](#)
-[![Package Version](https://img.shields.io/badge/Version-1.9.1.9001-green)](#)
+[![Package Version](https://img.shields.io/badge/Version-1.9.1.9002-green)](#)
 [![License](https://img.shields.io/badge/License-GPL--2-lightgrey)](LICENSE)
 
 **English** | [简体中文](docs/zh-CN/README.md)
 
-This branch (`cpp`) provides an unofficial **C++17 (Rcpp + OpenMP)** accelerated implementation (package version `1.9.1.9001`) of the official **iCAMP `v1.9.1`** R package ([Ning et al., 2020, *Nature Communications*](https://doi.org/10.1038/s41467-020-18560-z)) for inferring community assembly mechanisms by phylogenetic bin-based null model analysis. The upstream R repository ([DaliangNing/iCAMP1](https://github.com/DaliangNing/iCAMP1)) is preserved intact on the `master` branch.
+This branch (`cpp`) provides an unofficial **C++17 (Rcpp + OpenMP)** accelerated implementation (package version `1.9.1.9002`) of the official **iCAMP `v1.9.1`** R package ([Ning et al., 2020, *Nature Communications*](https://doi.org/10.1038/s41467-020-18560-z)) for inferring community assembly mechanisms by phylogenetic bin-based null model analysis. The upstream R repository ([DaliangNing/iCAMP1](https://github.com/DaliangNing/iCAMP1)) is preserved intact on the `master` branch.
 
 Core computational bottlenecks—including phylogenetic distance calculation, phylogenetic binning, phylogenetic/taxonomic null model randomizations, and process aggregation—are rewritten as multi-threaded C++ kernels. The package achieves **tens- to hundreds-fold speedups** and substantially reduces peak memory consumption on large datasets while **preserving full compatibility with the original R function names, argument signatures, output structures, and default numerical behavior**.
 
@@ -22,7 +22,7 @@ In the original pure-R implementation, runtime is dominated by forced `gc()` cal
 |---|---|
 | Phylogenetic Trees & Distances | `pdist.big`, `pdist.p`, `tree.path`, `tree.droot`, `maxbigm`, `taxa.binphy.big`, `taxa.binphy.big.cm` |
 | Phylogenetic Diversity & Null Models | `bNRIn.p`, `bNTIn.p`, `NRI.p`, `NTI.p`, `bNRI.bin.big`, `bNTI.bin.big`, `bNTI.big`, `bmntd`, `bmntd.big`, `mntdn` |
-| Taxonomic Null Models (Bray–Curtis) | `RC.pc`, `RC.bin.bigc` |
+| Taxonomic Null Models | `RC.pc`, `RC.bin.bigc` (Bray–Curtis by default; all 22 `vegdist` metrics + 14 `decostand` / custom `transform.method` via `options(iCAMP.cpp.taxo = TRUE)`) |
 | Metacommunity (`*.cm`) Suite | `bNRI.cm`, `bNTI.cm`, `bNRI.big.cm`, `bNTI.big.cm`, `bNRI.bin.cm`, `bNTI.bin.cm`, `NRI.cm`, `NTI.cm`, `NRI.cm.big`, `NTI.cm.big`, `RC.cm`, `RC.bin.cm` |
 | End-to-End Pipelines | `icamp.big` (all core steps accelerated); `icamp.cm`, `icamp.cm2`, `qpen.cm` (all underlying null models & binning accelerated; outer orchestration remains in R) |
 
@@ -47,10 +47,10 @@ install.packages(c(
 remotes::install_github("DarkgreenWorld/iCAMP1", ref = "cpp", subdir = "iCAMP")
 ```
 
-Windows users without Rtools can install the precompiled binary package directly from `packages/iCAMP_1.9.1.9001.zip` (built with R 4.6.2 UCRT; see [INSTALL.md](INSTALL.md) for compatibility notes and side-by-side library setup):
+Windows users without Rtools can install the precompiled binary package directly from `packages/iCAMP_1.9.1.9002.zip` (built with R 4.3.3 UCRT + Rtools43; see [INSTALL.md](INSTALL.md) for compatibility notes and side-by-side library setup):
 
 ```r
-install.packages("path/to/packages/iCAMP_1.9.1.9001.zip", repos = NULL, type = "win.binary")
+install.packages("path/to/packages/iCAMP_1.9.1.9002.zip", repos = NULL, type = "win.binary")
 ```
 
 ### Basic Usage
@@ -59,7 +59,7 @@ Existing `iCAMP` scripts run without modification:
 
 ```r
 library(iCAMP)
-packageVersion("iCAMP")  # should return '1.9.1.9001'
+packageVersion("iCAMP")  # should return '1.9.1.9002'
 
 set.seed(123)
 res <- icamp.big(
@@ -113,17 +113,31 @@ Independent code auditing identified 28 edge-case defects in official `iCAMP v1.
 
 ---
 
-## 5. C++ Fast Path & Automatic Fallback
+## 5. C++ Fast Path, Opt-In Extended Switches & Automatic Fallback
 
-To guarantee 100% compatibility across arbitrary non-standard inputs, function entry guards route **regular inputs to the C++ fast path** and transparently fall back to the preserved `v1.9.1` R implementation ([iCAMP/R/legacy_v191.R](iCAMP/R/legacy_v191.R))—producing identical outputs at original R speed—for rare or non-standard cases:
+To guarantee 100% compatibility across arbitrary non-standard inputs, function entry guards route **regular inputs to the C++ fast path** and transparently fall back to the preserved `v1.9.1` R implementation ([iCAMP/R/legacy_v191.R](iCAMP/R/legacy_v191.R))—producing identical outputs at original R speed—for rare or non-standard cases.
 
-- Non-Bray taxonomic dissimilarities (`taxo.metric != "bray"`) or custom `transform.method`;
+### 5.1 Opt-In Extended C++ Switches
+
+Two optional switches (both **`FALSE` by default**) enable C++ acceleration for extended taxonomic metrics and R edge-case inputs:
+
+- **`options(iCAMP.cpp.taxo = TRUE)` — Non-Bray `taxo.metric` & `transform.method`**
+  - Accelerates all **22 `vegan::vegdist()` metrics** and **14 sample-preserving `vegan::decostand()` string transforms** (plus a main-thread-safe batched C++ sampling/distance path for custom R `transform.method` functions; row-dropping `"alr"` falls back to R) across `RC.pc`, `RC.bin.bigc`, `RC.cm`, `RC.bin.cm`, and pipelines (`icamp.big`, `icamp.cm`, `icamp.cm2`, `qpen`, `qpen.cm`).
+  - **Custom R Function Warning**: Because OpenMP C++ threads cannot safely invoke user-defined R functions directly, passing a custom R function to `transform.method` emits a warning noting that it executes sequentially on the R main thread between C++ OpenMP batches (ensure the custom function is side-effect-free).
+- **`options(iCAMP.cpp.edge = TRUE)` — R Edge-Case Inputs**
+  - Enables the C++ path for three edge-case inputs while preserving analytical equivalence with `v1.9.1`:
+    1. `table()` / `xtabs()` objects and matrices with named `dimnames`;
+    2. Single-species samples with `exclude.conspecifics = TRUE` (`bmntd`, `bmntd.big`, `bNTIn.p`, `bNTI.bin.big`, `bNTI.big`, `bNTI.cm`, `bNTI.big.cm`, `bNTI.bin.cm`), matching exact `Inf` / `NaN` / `NA` behavior;
+    3. Duplicate species assigned to multiple bins (or repeated within a bin) in `sp.bin` (`RC.bin.bigc` / `RC.bin.cm`).
+
+### 5.2 Automatic Fallback Cases
+
+The following inputs automatically fall back to `v1.9.1` R code:
+
 - Community or distance matrices containing `NA`/`NaN`/`Inf`, negative values, or `na.zero = FALSE`;
-- Single-species samples combined with `exclude.conspecifics = TRUE`;
 - Positive distances or relative abundances in `(0, 1e-40)`, or non-double / asymmetric `big.matrix`;
-- `table()` / `xtabs()` objects or matrices with named `dimnames` (convert via `as.data.frame.matrix(x)` first to hit the C++ path);
 - `options(matprod)` set to values other than `"default"` or `"blas"`;
-- Duplicate species assigned to multiple bins in `sp.bin` (`RC.bin.bigc` / `RC.bin.cm`).
+- Any of the cases in Section 5.1 when their corresponding opt-in switch is `FALSE` (the default).
 
 ---
 
@@ -131,7 +145,7 @@ To guarantee 100% compatibility across arbitrary non-standard inputs, function e
 
 Detailed methodology, memory peaks, and raw measurements are provided in **[docs/benchmark.md](docs/benchmark.md)**:
 
-| Dataset / Scale | Function | Official `v1.9.1` | C++ `v1.9.1.9001` | Speedup |
+| Dataset / Scale | Function | Official `v1.9.1` | C++ `v1.9.1.9002` | Speedup |
 |---|---|---:|---:|---:|
 | Small synthetic (24 samples × 100 taxa, `rand = 1,000`) | `icamp.big` | 2.5 min | **0.69 s** | **220×** |
 | Small synthetic (24 samples × 100 taxa, `rand = 1,000`) | `icamp.cm` | 2.5 min | **0.67 s** | **227×** |
@@ -148,15 +162,15 @@ Detailed methodology, memory peaks, and raw measurements are provided in **[docs
 | Path | Description |
 |---|---|
 | `iCAMP/` | Complete R package source (`src/` C++17 kernels, `R/` wrappers & `legacy_v191.R`, `NEWS.md`) |
-| `packages/` | Pre-packaged installers (`iCAMP_1.9.1.9001.zip` for Windows and cross-platform `iCAMP_1.9.1.9001.tar.gz`) |
+| `packages/` | Pre-packaged installers (`iCAMP_1.9.1.9002.zip` for Windows and cross-platform `iCAMP_1.9.1.9002.tar.gz`) |
 | `Examples/` | Official upstream tutorial example datasets and scripts (`SimpleOTU/`, `Debug/`) |
-| `docs/` | Code audit ([audit_report.md](docs/audit_report.md)), benchmark report ([benchmark.md](docs/benchmark.md)), architecture decisions ([decisions.md](docs/decisions.md)), milestones ([progress.md](docs/progress.md)), Simplified Chinese docs (`zh-CN/`), and verification logs (`logs/`) |
-| `tests/` | Automated verification suite, synthetic & public reference fixtures (`fixtures/`, with SHA-256 checksums), and final acceptance report (`reports/20261228-035300/`) |
+| `docs/` | Code audit ([audit_report.md](docs/audit_report.md)), benchmark report ([benchmark.md](docs/benchmark.md)), architecture decisions ([decisions.md](docs/decisions.md)), milestones ([progress.md](docs/progress.md)), and verification logs (`logs/`) |
+| `tests/` | Automated verification suite, reference fixtures (`fixtures/`), and acceptance report (`reports/20261228-035300/`) |
 | `tools/` | Build, check, and `legacy_v191.R` generation helper scripts |
-| [INSTALL.md](INSTALL.md) | Detailed installation, coexistence, and troubleshooting guide (Chinese version: [docs/zh-CN/INSTALL.md](docs/zh-CN/INSTALL.md)) |
+| [INSTALL.md](INSTALL.md) | Installation, coexistence, and troubleshooting guide |
 | `LICENSE` | GPL-2 License |
 
-> **Data Provenance**: `Examples/` and `tests/fixtures/` contain exclusively official upstream example/public benchmark datasets and synthetic test fixtures; no private laboratory data are included.
+> **Data Provenance**: Datasets under `Examples/` and `tests/fixtures/` consist exclusively of official upstream examples, publicly released benchmark data, and synthetic test fixtures.
 
 ---
 

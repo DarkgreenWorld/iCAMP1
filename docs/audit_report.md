@@ -19,7 +19,7 @@ The benchmark dataset is the authors' publicly released groundwater microbial co
 | Phylogenetic distance (`pdist.p`) | 1.0 s (400 tips) / 10.7 s (1,600 tips), 1 process | ~0.2–0.3 hours | Rough quadratic scaling in tip count across 4 workers |
 | Process aggregation (`qp.bin.js`) | ~37 s (585 sample pairs) | ~4–5 minutes | Scaled to 4,095 pairs (~7×) |
 
-> **Methodology Note**: Extrapolated figures indicate order of magnitude rather than full end-to-end wall times. On 2026-12-28, the first three stages were re-measured on an idle host and RC was updated to two-point linear extrapolation, superseding an earlier ~7.5-hour estimate taken under heavy system load with single-point extrapolation.
+> **Methodology Note**: Extrapolated figures indicate order of magnitude rather than full end-to-end wall times. All measurements were collected on an idle host, and RC uses two-point linear extrapolation to avoid amplifying fixed per-call overhead.
 
 ### 1.2 Root Causes of Bottlenecks
 

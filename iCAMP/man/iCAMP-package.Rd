@@ -63,13 +63,14 @@ Version 1.8.5 (20260812): build with R-4.6.1.
 Version 1.8.6 (20260825): edit description file to submit to CRAN.
 Version 1.9.1 (20260921): fix an error when using confidence as index in functions RC.bin.bigc and RC.bin.cm. In functions icamp.big, icamp.cm, and icamp.cm2, add an option to specify sample number threshold to change parallel to loop for RC calculation.
 Version 1.9.1.9001: unofficial modified version of 1.9.1 with the core rewritten in C++. Functions, arguments and output are unchanged. \code{nworker} is the number of threads, and results do not depend on it. The same \code{set.seed} gives the same phylogenetic null model results as 1.9.1, except for \code{\link{bNTIn.p}}; results of \code{\link{RC.pc}}, \code{\link{RC.bin.bigc}} and \code{\link{bNTIn.p}} are the same only statistically. \code{options(iCAMP.legacy = FALSE)} corrects known defects of 1.9.1, which are kept by default. \code{options(iCAMP.threads = n)} sets the number of threads of functions without \code{nworker}. See the NEWS file for details.
+Version 1.9.1.9002: add opt-in C++ acceleration switches \code{options(iCAMP.cpp.taxo = TRUE)} (all 22 \code{vegan::vegdist} metrics, 14 \code{vegan::decostand} string transforms, and custom R transform functions) and \code{options(iCAMP.cpp.edge = TRUE)} (\code{table()}/\code{xtabs()}/named \code{dimnames}, single-species \code{exclude.conspecifics = TRUE}, and duplicate species across bins in \code{sp.bin}). See the NEWS file for details.
 }
 \details{
 \tabular{ll}{
 Package: \tab iCAMP\cr
 Type: \tab Package\cr
-Version: \tab 1.9.1\cr
-Date: \tab 2026-9-21\cr
+Version: \tab 1.9.1.9002\cr
+Date: \tab 2026-12-30\cr
 License: \tab GPL-2\cr
 }
 }

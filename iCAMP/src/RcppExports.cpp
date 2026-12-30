@@ -55,8 +55,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // across_null_cpp
-List across_null_cpp(NumericMatrix com, List bins, List Ds, IntegerMatrix perm, NumericVector usum, bool mntd, bool weighted, bool moments, bool keep, int nthread);
-RcppExport SEXP _iCAMP_across_null_cpp(SEXP comSEXP, SEXP binsSEXP, SEXP DsSEXP, SEXP permSEXP, SEXP usumSEXP, SEXP mntdSEXP, SEXP weightedSEXP, SEXP momentsSEXP, SEXP keepSEXP, SEXP nthreadSEXP) {
+List across_null_cpp(NumericMatrix com, List bins, List Ds, IntegerMatrix perm, NumericVector usum, bool mntd, bool weighted, bool exclude, bool moments, bool keep, int nthread);
+RcppExport SEXP _iCAMP_across_null_cpp(SEXP comSEXP, SEXP binsSEXP, SEXP DsSEXP, SEXP permSEXP, SEXP usumSEXP, SEXP mntdSEXP, SEXP weightedSEXP, SEXP excludeSEXP, SEXP momentsSEXP, SEXP keepSEXP, SEXP nthreadSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -67,10 +67,11 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type usum(usumSEXP);
     Rcpp::traits::input_parameter< bool >::type mntd(mntdSEXP);
     Rcpp::traits::input_parameter< bool >::type weighted(weightedSEXP);
+    Rcpp::traits::input_parameter< bool >::type exclude(excludeSEXP);
     Rcpp::traits::input_parameter< bool >::type moments(momentsSEXP);
     Rcpp::traits::input_parameter< bool >::type keep(keepSEXP);
     Rcpp::traits::input_parameter< int >::type nthread(nthreadSEXP);
-    rcpp_result_gen = Rcpp::wrap(across_null_cpp(com, bins, Ds, perm, usum, mntd, weighted, moments, keep, nthread));
+    rcpp_result_gen = Rcpp::wrap(across_null_cpp(com, bins, Ds, perm, usum, mntd, weighted, exclude, moments, keep, nthread));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -91,17 +92,14 @@ BEGIN_RCPP
 END_RCPP
 }
 // rc_null_cpp
-List rc_null_cpp(NumericMatrix com, IntegerVector bin, IntegerVector pos, IntegerVector nbin, IntegerVector npos, IntegerVector binsize, NumericVector usum, int metric, NumericMatrix prob_sp, NumericMatrix prob_ab, IntegerVector group, IntegerVector Si, NumericVector Ni, bool dirichlet, bool plus1, int rand, NumericVector seed, bool moments, bool keep, IntegerVector samples, int nthread, Nullable<List> inject);
-RcppExport SEXP _iCAMP_rc_null_cpp(SEXP comSEXP, SEXP binSEXP, SEXP posSEXP, SEXP nbinSEXP, SEXP nposSEXP, SEXP binsizeSEXP, SEXP usumSEXP, SEXP metricSEXP, SEXP prob_spSEXP, SEXP prob_abSEXP, SEXP groupSEXP, SEXP SiSEXP, SEXP NiSEXP, SEXP dirichletSEXP, SEXP plus1SEXP, SEXP randSEXP, SEXP seedSEXP, SEXP momentsSEXP, SEXP keepSEXP, SEXP samplesSEXP, SEXP nthreadSEXP, SEXP injectSEXP) {
+List rc_null_cpp(NumericMatrix com, List obins, List nbins, NumericVector usum, int metric, NumericMatrix prob_sp, NumericMatrix prob_ab, IntegerVector group, IntegerVector Si, NumericVector Ni, bool dirichlet, bool plus1, int rand, NumericVector seed, bool moments, bool keep, IntegerVector samples, int nthread, Nullable<List> inject);
+RcppExport SEXP _iCAMP_rc_null_cpp(SEXP comSEXP, SEXP obinsSEXP, SEXP nbinsSEXP, SEXP usumSEXP, SEXP metricSEXP, SEXP prob_spSEXP, SEXP prob_abSEXP, SEXP groupSEXP, SEXP SiSEXP, SEXP NiSEXP, SEXP dirichletSEXP, SEXP plus1SEXP, SEXP randSEXP, SEXP seedSEXP, SEXP momentsSEXP, SEXP keepSEXP, SEXP samplesSEXP, SEXP nthreadSEXP, SEXP injectSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< NumericMatrix >::type com(comSEXP);
-    Rcpp::traits::input_parameter< IntegerVector >::type bin(binSEXP);
-    Rcpp::traits::input_parameter< IntegerVector >::type pos(posSEXP);
-    Rcpp::traits::input_parameter< IntegerVector >::type nbin(nbinSEXP);
-    Rcpp::traits::input_parameter< IntegerVector >::type npos(nposSEXP);
-    Rcpp::traits::input_parameter< IntegerVector >::type binsize(binsizeSEXP);
+    Rcpp::traits::input_parameter< List >::type obins(obinsSEXP);
+    Rcpp::traits::input_parameter< List >::type nbins(nbinsSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type usum(usumSEXP);
     Rcpp::traits::input_parameter< int >::type metric(metricSEXP);
     Rcpp::traits::input_parameter< NumericMatrix >::type prob_sp(prob_spSEXP);
@@ -118,7 +116,7 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< IntegerVector >::type samples(samplesSEXP);
     Rcpp::traits::input_parameter< int >::type nthread(nthreadSEXP);
     Rcpp::traits::input_parameter< Nullable<List> >::type inject(injectSEXP);
-    rcpp_result_gen = Rcpp::wrap(rc_null_cpp(com, bin, pos, nbin, npos, binsize, usum, metric, prob_sp, prob_ab, group, Si, Ni, dirichlet, plus1, rand, seed, moments, keep, samples, nthread, inject));
+    rcpp_result_gen = Rcpp::wrap(rc_null_cpp(com, obins, nbins, usum, metric, prob_sp, prob_ab, group, Si, Ni, dirichlet, plus1, rand, seed, moments, keep, samples, nthread, inject));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -243,6 +241,131 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// decostand_cpp
+NumericMatrix decostand_cpp(NumericMatrix x, int method, double logbase);
+RcppExport SEXP _iCAMP_decostand_cpp(SEXP xSEXP, SEXP methodSEXP, SEXP logbaseSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type x(xSEXP);
+    Rcpp::traits::input_parameter< int >::type method(methodSEXP);
+    Rcpp::traits::input_parameter< double >::type logbase(logbaseSEXP);
+    rcpp_result_gen = Rcpp::wrap(decostand_cpp(x, method, logbase));
+    return rcpp_result_gen;
+END_RCPP
+}
+// vegdist_cpp
+NumericVector vegdist_cpp(NumericMatrix x, int method, bool na_zero, int nthread);
+RcppExport SEXP _iCAMP_vegdist_cpp(SEXP xSEXP, SEXP methodSEXP, SEXP na_zeroSEXP, SEXP nthreadSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type x(xSEXP);
+    Rcpp::traits::input_parameter< int >::type method(methodSEXP);
+    Rcpp::traits::input_parameter< bool >::type na_zero(na_zeroSEXP);
+    Rcpp::traits::input_parameter< int >::type nthread(nthreadSEXP);
+    rcpp_result_gen = Rcpp::wrap(vegdist_cpp(x, method, na_zero, nthread));
+    return rcpp_result_gen;
+END_RCPP
+}
+// rc_draw_batch_cpp
+List rc_draw_batch_cpp(int N, int P, NumericMatrix prob_sp, NumericMatrix prob_ab, IntegerVector group, IntegerVector Si, NumericVector Ni, bool dirichlet, bool plus1, int it0, int count, NumericVector seed, int nthread);
+RcppExport SEXP _iCAMP_rc_draw_batch_cpp(SEXP NSEXP, SEXP PSEXP, SEXP prob_spSEXP, SEXP prob_abSEXP, SEXP groupSEXP, SEXP SiSEXP, SEXP NiSEXP, SEXP dirichletSEXP, SEXP plus1SEXP, SEXP it0SEXP, SEXP countSEXP, SEXP seedSEXP, SEXP nthreadSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type N(NSEXP);
+    Rcpp::traits::input_parameter< int >::type P(PSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type prob_sp(prob_spSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type prob_ab(prob_abSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type group(groupSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type Si(SiSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type Ni(NiSEXP);
+    Rcpp::traits::input_parameter< bool >::type dirichlet(dirichletSEXP);
+    Rcpp::traits::input_parameter< bool >::type plus1(plus1SEXP);
+    Rcpp::traits::input_parameter< int >::type it0(it0SEXP);
+    Rcpp::traits::input_parameter< int >::type count(countSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< int >::type nthread(nthreadSEXP);
+    rcpp_result_gen = Rcpp::wrap(rc_draw_batch_cpp(N, P, prob_sp, prob_ab, group, Si, Ni, dirichlet, plus1, it0, count, seed, nthread));
+    return rcpp_result_gen;
+END_RCPP
+}
+// rc_taxo_null_cpp
+List rc_taxo_null_cpp(NumericMatrix com, List obins, List nbins, int veg_method, int deco_method, double logbase, bool na_zero, NumericMatrix prob_sp, NumericMatrix prob_ab, IntegerVector group, IntegerVector Si, NumericVector Ni, bool dirichlet, bool plus1, int rand, NumericVector seed, bool moments, bool keep, int nthread, Nullable<List> inject);
+RcppExport SEXP _iCAMP_rc_taxo_null_cpp(SEXP comSEXP, SEXP obinsSEXP, SEXP nbinsSEXP, SEXP veg_methodSEXP, SEXP deco_methodSEXP, SEXP logbaseSEXP, SEXP na_zeroSEXP, SEXP prob_spSEXP, SEXP prob_abSEXP, SEXP groupSEXP, SEXP SiSEXP, SEXP NiSEXP, SEXP dirichletSEXP, SEXP plus1SEXP, SEXP randSEXP, SEXP seedSEXP, SEXP momentsSEXP, SEXP keepSEXP, SEXP nthreadSEXP, SEXP injectSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type com(comSEXP);
+    Rcpp::traits::input_parameter< List >::type obins(obinsSEXP);
+    Rcpp::traits::input_parameter< List >::type nbins(nbinsSEXP);
+    Rcpp::traits::input_parameter< int >::type veg_method(veg_methodSEXP);
+    Rcpp::traits::input_parameter< int >::type deco_method(deco_methodSEXP);
+    Rcpp::traits::input_parameter< double >::type logbase(logbaseSEXP);
+    Rcpp::traits::input_parameter< bool >::type na_zero(na_zeroSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type prob_sp(prob_spSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type prob_ab(prob_abSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type group(groupSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type Si(SiSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type Ni(NiSEXP);
+    Rcpp::traits::input_parameter< bool >::type dirichlet(dirichletSEXP);
+    Rcpp::traits::input_parameter< bool >::type plus1(plus1SEXP);
+    Rcpp::traits::input_parameter< int >::type rand(randSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< bool >::type moments(momentsSEXP);
+    Rcpp::traits::input_parameter< bool >::type keep(keepSEXP);
+    Rcpp::traits::input_parameter< int >::type nthread(nthreadSEXP);
+    Rcpp::traits::input_parameter< Nullable<List> >::type inject(injectSEXP);
+    rcpp_result_gen = Rcpp::wrap(rc_taxo_null_cpp(com, obins, nbins, veg_method, deco_method, logbase, na_zero, prob_sp, prob_ab, group, Si, Ni, dirichlet, plus1, rand, seed, moments, keep, nthread, inject));
+    return rcpp_result_gen;
+END_RCPP
+}
+// rc_taxo_custom_init_cpp
+SEXP rc_taxo_custom_init_cpp(NumericMatrix obs_com, List obins, int veg_method, bool na_zero, int rand, bool moments, bool keep, int nthread);
+RcppExport SEXP _iCAMP_rc_taxo_custom_init_cpp(SEXP obs_comSEXP, SEXP obinsSEXP, SEXP veg_methodSEXP, SEXP na_zeroSEXP, SEXP randSEXP, SEXP momentsSEXP, SEXP keepSEXP, SEXP nthreadSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type obs_com(obs_comSEXP);
+    Rcpp::traits::input_parameter< List >::type obins(obinsSEXP);
+    Rcpp::traits::input_parameter< int >::type veg_method(veg_methodSEXP);
+    Rcpp::traits::input_parameter< bool >::type na_zero(na_zeroSEXP);
+    Rcpp::traits::input_parameter< int >::type rand(randSEXP);
+    Rcpp::traits::input_parameter< bool >::type moments(momentsSEXP);
+    Rcpp::traits::input_parameter< bool >::type keep(keepSEXP);
+    Rcpp::traits::input_parameter< int >::type nthread(nthreadSEXP);
+    rcpp_result_gen = Rcpp::wrap(rc_taxo_custom_init_cpp(obs_com, obins, veg_method, na_zero, rand, moments, keep, nthread));
+    return rcpp_result_gen;
+END_RCPP
+}
+// rc_taxo_custom_add_cpp
+void rc_taxo_custom_add_cpp(SEXP xp_sexp, List t_mats, List nbins, int veg_method, bool na_zero, int it0, int nthread);
+RcppExport SEXP _iCAMP_rc_taxo_custom_add_cpp(SEXP xp_sexpSEXP, SEXP t_matsSEXP, SEXP nbinsSEXP, SEXP veg_methodSEXP, SEXP na_zeroSEXP, SEXP it0SEXP, SEXP nthreadSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type xp_sexp(xp_sexpSEXP);
+    Rcpp::traits::input_parameter< List >::type t_mats(t_matsSEXP);
+    Rcpp::traits::input_parameter< List >::type nbins(nbinsSEXP);
+    Rcpp::traits::input_parameter< int >::type veg_method(veg_methodSEXP);
+    Rcpp::traits::input_parameter< bool >::type na_zero(na_zeroSEXP);
+    Rcpp::traits::input_parameter< int >::type it0(it0SEXP);
+    Rcpp::traits::input_parameter< int >::type nthread(nthreadSEXP);
+    rc_taxo_custom_add_cpp(xp_sexp, t_mats, nbins, veg_method, na_zero, it0, nthread);
+    return R_NilValue;
+END_RCPP
+}
+// rc_taxo_custom_pack_cpp
+List rc_taxo_custom_pack_cpp(SEXP xp_sexp);
+RcppExport SEXP _iCAMP_rc_taxo_custom_pack_cpp(SEXP xp_sexpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type xp_sexp(xp_sexpSEXP);
+    rcpp_result_gen = Rcpp::wrap(rc_taxo_custom_pack_cpp(xp_sexp));
+    return rcpp_result_gen;
+END_RCPP
+}
 // tree_ok_cpp
 bool tree_ok_cpp(IntegerMatrix edge, NumericVector el, int ntip, IntegerVector range);
 RcppExport SEXP _iCAMP_tree_ok_cpp(SEXP edgeSEXP, SEXP elSEXP, SEXP ntipSEXP, SEXP rangeSEXP) {
@@ -352,9 +475,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_iCAMP_shuffle_set_cpp", (DL_FUNC) &_iCAMP_shuffle_set_cpp, 2},
     {"_iCAMP_shuffle_own_cpp", (DL_FUNC) &_iCAMP_shuffle_own_cpp, 3},
     {"_iCAMP_within_null_cpp", (DL_FUNC) &_iCAMP_within_null_cpp, 9},
-    {"_iCAMP_across_null_cpp", (DL_FUNC) &_iCAMP_across_null_cpp, 10},
+    {"_iCAMP_across_null_cpp", (DL_FUNC) &_iCAMP_across_null_cpp, 11},
     {"_iCAMP_single_null_cpp", (DL_FUNC) &_iCAMP_single_null_cpp, 6},
-    {"_iCAMP_rc_null_cpp", (DL_FUNC) &_iCAMP_rc_null_cpp, 22},
+    {"_iCAMP_rc_null_cpp", (DL_FUNC) &_iCAMP_rc_null_cpp, 19},
     {"_iCAMP_guard_test_cpp", (DL_FUNC) &_iCAMP_guard_test_cpp, 3},
     {"_iCAMP_unif_ends_cpp", (DL_FUNC) &_iCAMP_unif_ends_cpp, 0},
     {"_iCAMP_sampler_test_cpp", (DL_FUNC) &_iCAMP_sampler_test_cpp, 8},
@@ -362,6 +485,13 @@ static const R_CallMethodDef CallEntries[] = {
     {"_iCAMP_mntd_big_cpp", (DL_FUNC) &_iCAMP_mntd_big_cpp, 12},
     {"_iCAMP_pool_draw_cpp", (DL_FUNC) &_iCAMP_pool_draw_cpp, 4},
     {"_iCAMP_pool_null_cpp", (DL_FUNC) &_iCAMP_pool_null_cpp, 20},
+    {"_iCAMP_decostand_cpp", (DL_FUNC) &_iCAMP_decostand_cpp, 3},
+    {"_iCAMP_vegdist_cpp", (DL_FUNC) &_iCAMP_vegdist_cpp, 4},
+    {"_iCAMP_rc_draw_batch_cpp", (DL_FUNC) &_iCAMP_rc_draw_batch_cpp, 13},
+    {"_iCAMP_rc_taxo_null_cpp", (DL_FUNC) &_iCAMP_rc_taxo_null_cpp, 20},
+    {"_iCAMP_rc_taxo_custom_init_cpp", (DL_FUNC) &_iCAMP_rc_taxo_custom_init_cpp, 8},
+    {"_iCAMP_rc_taxo_custom_add_cpp", (DL_FUNC) &_iCAMP_rc_taxo_custom_add_cpp, 7},
+    {"_iCAMP_rc_taxo_custom_pack_cpp", (DL_FUNC) &_iCAMP_rc_taxo_custom_pack_cpp, 1},
     {"_iCAMP_tree_ok_cpp", (DL_FUNC) &_iCAMP_tree_ok_cpp, 4},
     {"_iCAMP_tree_path_cpp", (DL_FUNC) &_iCAMP_tree_path_cpp, 4},
     {"_iCAMP_pdist_big_cpp", (DL_FUNC) &_iCAMP_pdist_big_cpp, 5},

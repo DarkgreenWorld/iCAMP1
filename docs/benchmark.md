@@ -2,7 +2,7 @@
 
 **English** | [简体中文](zh-CN/benchmark.md)
 
-This report compares computation time and peak memory usage between official **`iCAMP 1.9.1`** and the C++ rewrite **`iCAMP 1.9.1.9001`** across multiple dataset scales. All benchmark metrics were aggregated automatically by `tests/lib/bench_report.R` from the raw CSV tables under `tests/reports/20261228-035300` (with no manual transcription). Full hardware and software details are recorded in `manifest.json` in the same directory.
+This report compares computation time and peak memory usage between official **`iCAMP 1.9.1`** and the C++ rewrite **`iCAMP 1.9.1.9002`** across multiple dataset scales. All benchmark metrics were aggregated automatically by `tests/lib/bench_report.R` from the raw CSV tables under `tests/reports/20261228-035300` (with no manual transcription). Full hardware and software details are recorded in `manifest.json` in the same directory.
 
 ---
 
@@ -10,7 +10,7 @@ This report compares computation time and peak memory usage between official **`
 
 All synthetic benchmarks below use `rand = 1,000`.
 
-| Scale Tier | Target Function | Official `v1.9.1` | C++ `v1.9.1.9001` | Speedup | Parallelism (Workers / Threads) |
+| Scale Tier | Target Function | Official `v1.9.1` | C++ `v1.9.1.9002` | Speedup | Parallelism (Workers / Threads) |
 |---|---|---:|---:|---:|---:|
 | Small: 24 samples × 100 taxa | `icamp.big` | 2.5 min (150.32 s) | **0.69 s** | **220×** | 4 |
 | Small: 24 samples × 100 taxa | `icamp.cm` | 2.5 min (150.65 s) | **0.67 s** | **227×** | 4 |
@@ -34,7 +34,7 @@ Benchmark dataset: the authors' publicly released groundwater microbial communit
 
 Memory totals combine the main R process and all worker processes.
 
-| Scale Tier | Official `v1.9.1` Peak Memory | C++ `v1.9.1.9001` Peak Memory |
+| Scale Tier | Official `v1.9.1` Peak Memory | C++ `v1.9.1.9002` Peak Memory |
 |---|---|---|
 | Small: 24 samples × 100 taxa | Working Set 1,143 MB (Private 1,287 MB) | Working Set **229 MB** (Private **257 MB**) |
 | Medium: 200 samples × 5,000 taxa | Working Set 1,553 MB (Private 1,705 MB, single stage only) | Working Set **758 MB** (Private **608 MB**) |
@@ -83,3 +83,23 @@ Memory totals combine the main R process and all worker processes.
 | Official | Large | `RC.bin.bigc` (all 201 bins) | 0 | 60.83 | Aborted: `vector memory limit of 4.9 Gb reached` | 0% / 8.0 GB |
 | C++ | Large | `pdist.big` | 0 | 2.53 | Full run | 0% / 8.0 GB |
 | C++ | Large | `icamp.big` (`rand = 1000`) | 0 | 1,306.58 | Full run | 0% / 8.0 GB |
+
+---
+
+## 6. Opt-In Extended Switches Speedup Benchmarks
+
+Measured with **R 4.3.3 UCRT + Rtools43 (GCC 12.3.0, 4 workers/threads)** comparing official unmodified `iCAMP v1.9.1` against `iCAMP 1.9.1.9002` with `options(iCAMP.cpp.taxo = TRUE)` and `options(iCAMP.cpp.edge = TRUE)` on synthetic workloads (`rand = 200`):
+
+| Workload & Switch | Official `v1.9.1` | Extended C++ `v1.9.1.9002` | Speedup |
+|---|---:|---:|---:|
+| `RC.pc` (40 × 400, `jaccard`, `iCAMP.cpp.taxo = TRUE`) | 5.26 s | **0.140 s** | **37.6×** |
+| `RC.pc` (40 × 400, `hellinger` + `euclidean`, `iCAMP.cpp.taxo = TRUE`) | 5.73 s | **0.170 s** | **33.7×** |
+| `RC.pc` (40 × 400, `log` base 2 + `bray`, `iCAMP.cpp.taxo = TRUE`) | 6.42 s | **0.190 s** | **33.8×** |
+| `RC.pc` (40 × 400, custom `function(x) log1p(x)` + `bray`, `iCAMP.cpp.taxo = TRUE`) | 6.69 s | **0.270 s** | **24.8×** |
+| `RC.bin.bigc` (40 × 400, 16 bins, `jaccard`, `iCAMP.cpp.taxo = TRUE`) | 6.97 s | **0.180 s** | **38.7×** |
+| `RC.bin.bigc` (40 × 400, 16 bins, `hellinger` + `euclidean`, `iCAMP.cpp.taxo = TRUE`) | 6.93 s | **0.170 s** | **40.8×** |
+| `RC.bin.bigc` (40 × 400, 16 overlapping bins / duplicate `sp.bin`, `iCAMP.cpp.edge = TRUE`) | 6.57 s | **0.140 s** | **46.9×** |
+| `RC.bin.bigc` (40 × 400, 16 bins, `table()` input, `iCAMP.cpp.edge = TRUE`) | 8.69 s | **0.190 s** | **45.7×** |
+| `bNTIn.p` (40 × 120, single-species samples + `exclude.consp = TRUE`, `iCAMP.cpp.edge = TRUE`) | 19.91 s | **0.030 s** | **663.7×** |
+
+On the public groundwater subset (**91 samples × 500 top OTUs, 20 bins, `rand = 50`, 4 threads**), `RC.bin.bigc` with `iCAMP.cpp.taxo = TRUE` completed in **0.34 s** (`jaccard`, max observed diff `0`) and **0.38 s** (`hellinger` + `euclidean`, max observed diff `1.11e-16`).

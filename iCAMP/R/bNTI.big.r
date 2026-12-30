@@ -21,7 +21,7 @@ bNTI.big<-function(comm, meta.group=NULL, pd.desc="pd.desc",
   grp <- if (is.null(meta.group)) rep(0L, nrow(cm)) else match(meta.group[match(rownames(cm), rownames(meta.group)), 1], unique(meta.group[, 1])) - 1L
   ok <- is.matrix(cm) && nrow(cm) > 1 && ncol(cm) > 1 && .good(cm) && .good_ratio(cm) && all(rowSums(cm) > 0) && !anyNA(id) && length(id) == ncol(cm) && !anyNA(grp) &&
     !(!is.null(meta.group) && anyNA(meta.group[, 1])) && !is.null(rownames(cm)) &&
-    !anyDuplicated(rownames(cm)) && !(exclude.consp && any(rowSums(cm > 0) == 1)) &&
+    !anyDuplicated(rownames(cm)) && !(exclude.consp && any(rowSums(cm > 0) == 1) && !.cpp_edge()) &&
     !(.legacy() && output.dtail && nrow(cm) == 2)      # v1.9.1 stops on these
   if (ok) {
     pd <- .attach_pd(pd.wd, pd.desc)
@@ -43,8 +43,12 @@ bNTI.big<-function(comm, meta.group=NULL, pd.desc="pd.desc",
                      !RC || output.dtail, output.dtail, .nthread(nworker))
   nm <- rownames(cm)
   rc.res <- NA
+  obs_m <- if (output.dtail || anyNA(r$obs)) .sym_cpp(r$obs, length(nm), 0, nm) else NULL
   if (RC) rc.res <- .index_matrix(r, "RC", nm)
-  if (!RC || output.dtail) bNTI <- .na0(.index_matrix(r, "SES", nm))
+  if (!RC || output.dtail) {
+    bNTI <- .na0(.index_matrix(r, "SES", nm))
+    if (!is.null(obs_m)) bNTI[is.na(obs_m)] <- NA
+  }
   if (!output.dtail) return(if (RC) rc.res else bNTI)
-  list(bNTI = bNTI, RC.bMNTD = rc.res, bMNTD = .sym_cpp(r$obs, length(nm), 0, nm), bMNTD.rand = .rand_table(nm, r$rand))
+  list(bNTI = bNTI, RC.bMNTD = rc.res, bMNTD = obs_m, bMNTD.rand = .rand_table(nm, r$rand))
 }

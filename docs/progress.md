@@ -2,7 +2,7 @@
 
 **English** | [简体中文](zh-CN/progress.md)
 
-This document summarizes the development milestones, independent code review closure status, and final automated acceptance results for the **iCAMP C++ core rewrite** (`iCAMP 1.9.1.9001`).
+This document summarizes the development milestones, independent code review closure status, and final automated acceptance results for the **iCAMP C++ core rewrite** (`iCAMP 1.9.1.9002`).
 
 ---
 
@@ -28,8 +28,13 @@ This document summarizes the development milestones, independent code review clo
 - [x] **Memory-Safety & UB Verification**: Executed 5,757 core and regression cases under `-fsanitize=undefined -fsanitize-trap` + `-D_GLIBCXX_ASSERTIONS` + custom heap guard sentinels (pre-validated with 4 injected bug classes) with 0 triggers (logs in `docs/logs/sanitizer/`).
 - [x] **Disassembly Verification**: Migrated FMA suppression from non-portable compiler flags to source-level pragmas in `common.h`; disassembled all 331,873 instruction lines of the installed binary and confirmed **0 FMA instructions**.
 - [x] **CRAN Compliance Check**: Refactored fallback worker-pool lifecycle to eliminate open-connection leaks; ran `R CMD check --as-cran --no-manual` (including `--run-donttest` examples) with **0 ERROR, 0 WARNING, 2 NOTE** (multi-segment dev version number; pandoc not installed locally to check README/NEWS); log in `docs/logs/R_CMD_check.log`.
-- [x] **Automated Benchmarking & Methodology Revision**: Integrated Small/Medium/Large benchmarks into the verification suite with automated generation of [benchmark.md](benchmark.md) via `tests/lib/bench_report.R`; re-measured official `v1.9.1` baselines on an idle host using two-point linear extrapolation and updated `docs/bench_original.csv`.
+- [x] **Automated Benchmarking**: Integrated Small/Medium/Large benchmarks into the verification suite with automated generation of [benchmark.md](benchmark.md) via `tests/lib/bench_report.R`; measured official `v1.9.1` real-dataset baselines on an idle host using two-point linear extrapolation (`docs/bench_original.csv`).
 - [x] Completed Round 17 final review with 0 remaining issues.
+
+### Phase 5: Opt-In Extended Taxonomic & Edge-Case C++ Acceleration
+- [x] Implemented `src/taxo.cpp` covering all 22 `vegan 2.6.10` `vegdist()` methods (including thread-safe `long double` hypergeometric CDF for `raup` and EISPACK `tred2`+`tql2` Gram/covariance eigensolver for `mahalanobis`), all 14 sample-preserving `decostand()` transforms, and a main-thread-safe batched C++ sampling/distance driver for custom R `transform.method` functions (warning that OpenMP C++ threads cannot safely call back into R), gated behind `options(iCAMP.cpp.taxo = TRUE)` (default `FALSE`).
+- [x] Extended `src/null.h`, `src/kernels.cpp`, `src/exports.cpp`, `R/core.R`, `R/cm.R`, and `bmntd`/`bNTI*`/`RC*` wrappers behind `options(iCAMP.cpp.edge = TRUE)` (default `FALSE`) to accelerate `table()`/`xtabs()` and named-`dimnames` matrices, single-species samples with `exclude.conspecifics = TRUE` (exact IEEE `Inf`/`NaN`/`NA` parity), and duplicate species across bins in `sp.bin` (CSR multi-bin mapping).
+- [x] Verified with 0 warnings across `RcppExports.o`/`exports.o`/`kernels.o`/`taxo.o`, 0 FMA instructions via `objdump -d`, 0 regressions across existing core suites (`regress.R` 84/84, `cm_checks.R` 82/82, `threads.R` 19/19, `sampler_dist.R` 73/73), and 569/569 checks passed in `tests/test_extended_cpp.R` plus public groundwater dataset (`100WSc`) verification.
 
 ---
 
@@ -42,5 +47,5 @@ This document summarizes the development milestones, independent code review clo
 
 ## 3. Open Items & Platform Limitations
 
-- [ ] **Live Compilation & Verification on Linux / macOS**: Development and verification were performed on Windows 10 (x64) only; live hardware builds on Linux and macOS have not yet been executed. The source follows standard C++17 and cross-platform R package conventions; users on those platforms should build from the `.tar.gz` source package per [INSTALL.md](../INSTALL.md) and run the smoke test.
+- [ ] **Live Compilation & Verification on Linux / macOS**: Compilation and verification have been performed on Windows (x64) only; live hardware builds on Linux and macOS have not yet been executed. The source follows standard C++17 and cross-platform R package conventions; users on those platforms should build from the `.tar.gz` source package per [INSTALL.md](../INSTALL.md) and run the smoke test.
 - **ASan Runtime Limitation**: Windows Rtools GCC does not ship AddressSanitizer runtime libraries; coverage was substituted with UBSan trap mode, libstdc++ bounds assertions, and custom heap guard sentinels (which have narrower detection coverage than full ASan/TSan for small non-`std::vector` read-only overreads and data races).

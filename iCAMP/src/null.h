@@ -10,46 +10,70 @@ const double *big_ptr(SEXP address, int &S);  // in tree.cpp
 struct Accum {
   size_t np; int rand; bool moments;
   const double *obs;
-  std::vector<int> gt, lt;      // number of null values below / above the observed one
-  std::vector<double> ref;      // first null value
-  std::vector<char> varies;     // any null value different from the first one (sd > 0)
-  std::vector<LD> s1, s2;       // sum of (x - ref); sum of squares around the running mean
+  std::vector<int> gt, lt;          // number of null values below / above the observed one
+  std::vector<double> ref;          // first null value
+  std::vector<unsigned char> flag;  // bit 0: varies, bit 1: has_nan, bit 2: has_pinf, bit 3: has_ninf
+  std::vector<LD> s1, s2;           // sum of (x - ref); sum of squares around the running mean
   void init(size_t np_, int rand_, bool m, const double *o) {
     np = np_; rand = rand_; moments = m; obs = o;
-    gt.assign(np, 0); lt.assign(np, 0); ref.assign(np, 0.0); varies.assign(np, 0);
+    gt.assign(np, 0); lt.assign(np, 0); ref.assign(np, 0.0); flag.assign(np, 0);
     if (m) { s1.assign(np, 0); s2.assign(np, 0); }
   }
   // values of the pairs [a, a+n) in iteration `it`: v[0..n)
   void add(size_t a, size_t n, const double *v, int it) {
     const double *o = obs + a; int *g = gt.data() + a, *l = lt.data() + a;
-    double *r = ref.data() + a; char *vr = varies.data() + a;
-    if (it == 0) for (size_t p = 0; p < n; p++) r[p] = v[p];
-    for (size_t p = 0; p < n; p++) { g[p] += o[p] > v[p]; l[p] += o[p] < v[p]; }
-    for (size_t p = 0; p < n; p++) vr[p] |= v[p] != r[p];
+    double *r = ref.data() + a; unsigned char *fl = flag.data() + a;
+    if (it == 0) {
+      for (size_t p = 0; p < n; p++) {
+        const double x = v[p];
+        r[p] = x;
+        if (ISNAN(x)) fl[p] |= 2;
+        else if (!R_FINITE(x)) fl[p] |= (x > 0 ? 4 : 8);
+      }
+    }
+    for (size_t p = 0; p < n; p++) {
+      const double x = v[p];
+      if (ISNAN(x)) { fl[p] |= 2; continue; }
+      if (!R_FINITE(x)) fl[p] |= (x > 0 ? 4 : 8);
+      if (x != r[p]) fl[p] |= 1;
+      g[p] += o[p] > x;
+      l[p] += o[p] < x;
+    }
     if (!moments || it == 0) return;
     // Youngs & Cramer (1971): no cancellation, whatever the first value is
     const LD k = (LD)it + 1, c = 1 / (k * it);
     for (size_t p = 0; p < n; p++) {
+      if (fl[p] & 14) continue;
       const LD d = (LD)v[p] - r[p], t = s1[a + p] + d, e = k * d - t;
       s1[a + p] = t; s2[a + p] += e * e * c;
     }
   }
   // same rounding steps as mean() and sd() in R: sd is taken around the mean rounded to double
   void stats(size_t p, double &mean, double &sd) const {
+    const unsigned char f = flag[p];
+    if (f & 2) { mean = R_NaN; sd = rand < 2 ? NA_REAL : R_NaN; return; }
+    if (f & 12) {
+      mean = ((f & 12) == 12) ? R_NaN : ((f & 4) ? R_PosInf : R_NegInf);
+      sd = rand < 2 ? NA_REAL : R_NaN;
+      return;
+    }
     const LD m = (LD)ref[p] + s1[p] / rand;
     mean = (double)m;
     if (rand < 2) { sd = NA_REAL; return; }
     // true mean minus rounded mean; ref - mean is exact when the null values differ in their last digits only
     const LD dl = ((LD)ref[p] - mean) + s1[p] / rand, ss = s2[p] + dl * dl * rand;
-    sd = varies[p] ? std::sqrt((double)(ss / (rand - 1))) : 0.0;  // sqrt(var), var rounded to double
+    sd = (f & 1) ? std::sqrt((double)(ss / (rand - 1))) : 0.0;  // sqrt(var), var rounded to double
   }
-  // sd(...) == 0 in R: also if the variance is too small for a double
+  // sd(...) == 0 in R: also if the variance is too small for a double (NaN/Inf -> sd is NaN, not 0)
   bool constant(size_t p) const {
-    if (!varies[p]) return true;
+    const unsigned char f = flag[p];
+    if (f & 14) return false;
+    if (!(f & 1)) return true;
     if (!moments) return false;
     double m, s; stats(p, m, s);
     return s == 0;
   }
+  bool has_nan(size_t p) const { return (flag[p] & 2) != 0 || ISNAN(obs[p]); }
 };
 
 // One bin of one community: for sample i, positions pos[ptr[i]..ptr[i+1]) with weights w,

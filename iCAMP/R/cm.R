@@ -156,7 +156,7 @@
   if (N < 2 || (ncol(comm) < 2 && (legacy || any(comm > 0))) || !all(colnames(comm) %in% sp) || !.good_unit(unit.sum, N) || !.good_ratio(comm, unit.sum)) return(NULL)
   ns <- rowSums(comm > 0)
   if (mntd && !weighted && sum(ns == 0) > 1 && (legacy || any(ns > 0))) return(NULL)
-  if (exclude && any(ns == 1)) return(NULL)
+  if (exclude && any(ns == 1) && !.cpp_edge()) return(NULL)
   if (!.good(.phylo_weights(comm, metric, weighted, unit.sum))) return(NULL)
   if (!is.null(big)) {
     pd <- .cm_big(big, m, union(colnames(comm), m$spall), nworker)
@@ -194,7 +194,7 @@
   mntd <- metric == "bMNTD"; legacy <- .legacy()
   if (!legacy) unit.sum <- .unit_empty(unit.sum, comm)
   # not weighted: v1.9.1 divides 0 by 0 if two samples have no species of a bin; without legacy their distance is 0, as if weighted
-  if ((legacy && (exclude || (mntd && !weighted))) || !.std_unit(unit.sum) || (!is.null(unit.sum) && (anyNA(unit.sum) || any(unit.sum == 0))) || !.std_bins(sp.bin)) return(NULL)
+  if ((legacy && ((exclude && !.cpp_edge()) || (mntd && !weighted))) || !.std_unit(unit.sum) || (!is.null(unit.sum) && (anyNA(unit.sum) || any(unit.sum == 0))) || !.std_bins(sp.bin)) return(NULL)
   bin.lev <- levels(as.factor(sp.bin[, 1])); nb <- length(bin.lev)
   # Settings with which v1.9.1 stops: bin ids other than 1..n, a single bin (bMPD), sig.index "bNTI". It takes the bins of the
   # observed communities by number, those of the random ones by the sorted ids: different if these are sorted as text (10 bins or more)
@@ -316,11 +316,11 @@
   w <- p / sum(p); n <- length(w)
   min(w) < 1e-10 || n * 1.2e-16 * sum(1 / cumsum(sort(w))[(n - k + 1):n]) > 1e-6
 }
-.cm_rc <- function(comm, meta.group, meta.frequency, meta.ab, unit.sum, weighted, na.zero, taxo.metric, transform.method, dirichlet) {
+.cm_rc <- function(comm, meta.group, meta.frequency, meta.ab, unit.sum, weighted, na.zero, taxo.metric, transform.method, dirichlet, logbase = 2) {
   if (!.std_unit(unit.sum) || (length(unit.sum) == 1 && isTRUE(as.vector(unit.sum == 0)))) return(NULL)
   if (!weighted) comm[comm > 0] <- 1
   m <- .cm_split(comm, meta.group)
-  if (is.null(m) || !.rc_com_ok(m$comm, unit.sum, na.zero, taxo.metric, transform.method)) return(NULL)
+  if (is.null(m) || !.rc_com_ok(m$comm, unit.sum, na.zero, taxo.metric, transform.method, logbase)) return(NULL)
   com <- m$comm; ns <- rowSums(com > 0); legacy <- .legacy()
   freq <- if (is.null(meta.frequency)) .cm_freq(m) else .cm_table(m, meta.frequency, colnames(com))
   if (is.null(freq) || !.good(freq)) return(NULL)

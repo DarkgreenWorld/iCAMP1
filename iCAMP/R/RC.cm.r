@@ -16,12 +16,13 @@ RC.cm<-function(comm,rand=1000,na.zero=TRUE,nworker=4,
   .memory_limit(memory.G)
   sig.index <- sig.index[1]
   if (!(sig.index %in% c("RC", "Confidence", "SES"))) stop("wrong sig.index for RC.cm.")
-  m <- .cm_try(.cm_rc(comm, meta.group, meta.frequency, meta.ab, unit.sum, weighted, na.zero, taxo.metric, transform.method, dirichlet), show = !silent)
+  m <- .cm_try(.cm_rc(comm, meta.group, meta.frequency, meta.ab, unit.sum, weighted, na.zero, taxo.metric, transform.method, dirichlet, logbase), show = !silent)
   if (is.null(m)) return(.again(.v191_RC.cm(comm = comm, rand = rand, na.zero = na.zero, nworker = nworker, meta.group = meta.group, meta.frequency = meta.frequency, meta.ab = meta.ab, memory.G = memory.G, weighted = weighted, unit.sum = unit.sum, sig.index = sig.index, detail.null = detail.null, output.bray = output.bray, silent = silent, taxo.metric = taxo.metric, transform.method = transform.method, logbase = logbase, dirichlet = dirichlet)))
   com <- m$com; nm <- rownames(com)
-  .empty_warning(com, unit.sum)
+  if (identical(taxo.metric, "bray") && is.null(transform.method)) .empty_warning(com, unit.sum)
   if (!silent) message("Now randomizing ", taxo.metric, " under each metacommunity. Begin at ", date(), ".")
-  r <- .rc_core(com, list(seq_len(ncol(com))), rand, nworker, unit.sum, NULL, sig.index, detail.null, dirichlet, TRUE, cm = m)[[1]]
+  r <- .rc_core(com, list(seq_len(ncol(com))), rand, nworker, unit.sum, NULL, sig.index, detail.null, dirichlet, TRUE, cm = m,
+                taxo.metric = taxo.metric, transform.method = transform.method, logbase = logbase, na.zero = na.zero)[[1]]
   out <- list(index = .index_matrix(r, sig.index, nm, TRUE), sig.index = sig.index)
   if (output.bray) out <- c(out, list(BC.obs = .sym_cpp(r$obs, nrow(com), 0, nm)))
   if (detail.null) out <- c(out, list(rand = .rand_table(nm, r$rand)))

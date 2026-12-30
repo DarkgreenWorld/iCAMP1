@@ -11,7 +11,7 @@ bmntd.big<-function(comm, pd.desc="pd.desc", pd.spname, pd.wd,
   pd <- NULL
   bad <- time.output || !is.matrix(cm) || nrow(cm) < 2 || ncol(cm) < 2 || !.good(cm) || any(rowSums(cm) == 0) || anyNA(id) || length(id) != ncol(cm) || !.good_ratio(cm, unit.sum) ||
       !.good_unit(unit.sum, nrow(cm)) || (!is.null(unit.sum) && any(unit.sum == 0)) || is.null(rownames(cm)) ||
-      (exclude.conspecifics && any(rowSums(cm > 0) == 1))
+      (exclude.conspecifics && any(rowSums(cm > 0) == 1) && !.cpp_edge())
   if (!bad) {
     pd <- .attach_pd(pd.wd, pd.desc)
     bad <- is.null(pd) || !.big_ok(pd, cm, id, getOption("iCAMP.threads", 1L))

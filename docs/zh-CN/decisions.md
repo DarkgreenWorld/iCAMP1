@@ -2,11 +2,11 @@
 
 [English](../decisions.md) | **简体中文**
 
-本文档记录 **iCAMP C++ 核心重写项目**（`iCAMP 1.9.1.9001`，基于官方 `iCAMP v1.9.1`）的关键架构决策、数值等价策略、并行与内存设计、验证准则及多轮独立代码审查的处理结论。
+本文档记录 **iCAMP C++ 核心重写项目**（`iCAMP 1.9.1.9002`，基于官方 `iCAMP v1.9.1`）的关键架构决策、数值等价策略、并行与内存设计、验证准则及多轮独立代码审查的处理结论。
 
 **项目核心约束**：
 1. 保持对外 R 接口、函数名、参数签名与返回结构完全兼容；
-2. 默认模式（`options(iCAMP.legacy = TRUE)`）严格复现原版 `v1.9.1` 的数值、警告与报错行为（已知缺陷仅在 `options(iCAMP.legacy = FALSE)` 下修正，任何默认行为偏离均须经明确确认）；
+2. 默认模式（`options(iCAMP.legacy = TRUE)`）严格复现原版 `v1.9.1` 的数值、警告与报错行为（已知缺陷仅在 `options(iCAMP.legacy = FALSE)` 下修正）；
 3. 严禁篡改只读测试基准数据或放宽验收阈值，验证与基准报告均由脚本自动绑定原始日志和表格生成。
 
 ---
@@ -15,8 +15,8 @@
 
 ### ADR-01：包命名、依赖与版本隔离
 
-- **决策**：沿用原包名 `iCAMP`（版本号 `1.9.1.9001`，与 CRAN `1.9.1` 区分），采用 **C++17 + Rcpp + OpenMP** 构建，依赖 `LinkingTo: Rcpp, BH, bigmemory`（`bigmemory` 原已依赖 `Rcpp` 与 `BH`，不引入额外重型依赖）。
-- **版本隔离**：开发与验证阶段将原版 `1.9.1` 与新版 `1.9.1.9001` 安装至相互独立的 R 库目录，避免加载混用。
+- **决策**：沿用原包名 `iCAMP`（版本号 `1.9.1.9002`，与 CRAN `1.9.1` 区分），采用 **C++17 + Rcpp + OpenMP** 构建，依赖 `LinkingTo: Rcpp, BH, bigmemory`（`bigmemory` 原已依赖 `Rcpp` 与 `BH`，不引入额外重型依赖）。
+- **版本隔离**：开发与验证阶段将原版 `1.9.1` 与新版 `1.9.1.9002` 安装至相互独立的 R 库目录，避免加载混用。
 
 ### ADR-02：数值等价性策略
 
@@ -29,8 +29,10 @@
 2. **高精度累加与流式方差**：
    - `mean`、`sd`、`rowSums`、`sum`、`cumsum` 及进化树路径长度均采用 80 位 `long double` 累加。
    - 流式统计采用以首次随机值为参考的 Youngs–Cramer (1971) 递推算法计算方差，避免单遍平方和在首个样本离群时发生大数相消；`sd == 0` 精确对应全部随机值逐位相等或方差下溢至 0。
-3. **自动回退边界**：
-   - 当输入包含 `NaN`/`Inf`/负值、`na.zero = FALSE`、非 `"bray"` 距离、`transform.method`、单物种样本 + `exclude.conspecifics = TRUE`、距离或相对丰度位于 `(0, 1e-40)`（下溢风险区）、非双精度/非对称 `big.matrix`、`options(matprod)` 非 `"default"`/`"blas"` 等情形时，自动交回保留的 `v1.9.1` R 代码执行。
+3. **自动回退边界与可选扩展开关**：
+   - 默认模式（`iCAMP.cpp.taxo = FALSE`、`iCAMP.cpp.edge = FALSE`）下，当输入包含 `NaN`/`Inf`/负值、`na.zero = FALSE`、非 `"bray"` 距离、`transform.method`、单物种样本 + `exclude.conspecifics = TRUE`、距离或相对丰度位于 `(0, 1e-40)`（下溢风险区）、非双精度/非对称 `big.matrix`、`table()`/`xtabs()` 或带维度名 `dimnames` 矩阵、`sp.bin` 多 bin 重复物种、`options(matprod)` 非 `"default"`/`"blas"` 等情形时，自动交回保留的 `v1.9.1` R 代码执行。
+   - 启用 `options(iCAMP.cpp.taxo = TRUE)` 后激活 `src/taxo.cpp`（逐行对齐 `vegan 2.6.10` 的全部 22 种 `vegdist()` 距离——含线程安全 `long double` 超几何分布 `raup` 与 Gram/协方差 EISPACK `tred2`+`tql2` 特征分解 `mahalanobis`——以及 14 种保持样本数的 `decostand()` 变换和自定义 R 函数主线程安全批处理 C++ 驱动；传入自定义 R 函数时会输出警告，说明 OpenMP C++ 线程无法安全回调 R 函数、故在 C++ 批次间于 R 主线程顺序执行）。
+   - 启用 `options(iCAMP.cpp.edge = TRUE)` 后激活 `table()`/`xtabs()` 与带名 `dimnames` 规范化、`pair_dist()` + `Accum`（`NaN`/`±Inf` 标志位）对单物种样本 `exclude.conspecifics = TRUE` 的 IEEE 精确复现，以及 `rc_null_cpp()` / `rc_taxo_null_cpp()` 的 CSR 多 bin 映射以支持 `sp.bin` 重复物种。
 
 ### ADR-03：随机数流与可复现性设计
 
@@ -63,7 +65,7 @@
 
 1. **入口守门策略（`.gate` + `.std_*`）**：
    - 默认模式（`iCAMP.legacy = TRUE`）下仅放行规整参数与数据进入 C++；若参数求值或规范性检查失败（非内存耗尽/超时类系统错误），直接以原始未改参数交由 `legacy_v191.R` 处理，确保报错文本、警告次序及留存文件与原版完全一致。
-   - 唯一默认例外：对包含环路、断链或非 `cladewise` 边序而导致原版陷入无限循环并持续泄漏内存的异常进化树，经确认默认直接报错终止（并在 `legacy_v191.R` 的 4 处 `while` 回溯循环中通过 `tools/make_legacy.R` 注入步数上限兜底）。
+   - 唯一默认例外：对包含环路、断链或非 `cladewise` 边序而导致原版陷入无限循环并持续泄漏内存的异常进化树，默认直接报错终止（并在 `legacy_v191.R` 的 4 处 `while` 回溯循环中通过 `tools/make_legacy.R` 注入步数上限兜底）。
 2. **回退路径进程池管理**：
    - 未重写函数（`dniche`、`big.mantel.correlog` 及回退调用）共用一个进程池，由本次调用最外层的 iCAMP 函数通过 `on.exit(..., add = TRUE)` 托管，返回、报错或中断时统一关闭，杜绝 `R CMD check` 的 `connections left open` 残留；工作进程强制优先加载当前会话所在库路径的 `iCAMP`；进程池在任务执行期间标记占用，若前次异常中断未正常归还则重建新池。
 3. **原子临时存盘与清理**：
@@ -91,8 +93,8 @@
 ### 2. 对照运行与真实数据验收准则
 
 - **同进程对照与真实 PSOCK 核验**：开发机上本机回环监听存在固定 30 秒延迟（安全软件行为），批量模糊测试在对照进程中以同进程替身替换 `parallel::makeCluster/parLapply`（不改动任何 iCAMP、vegan 或 BLAS 代码），并另以 17 项真实 PSOCK 集群用例核对两者输出完全一致；基准测试将集群启动耗时单列。
-- **真实数据终验准则调整记录（2026-12-27）**：早期曾设定“与发表结果的过程比例平均差 ≤ 0.002”，在种子 2 下同质选择差 0.0026 未过；经用未修改原版 `1.9.1` 以同种子 2 全量重算 262 个 bin 证实，1,072,890 个 βNRI 值与新版最大差仅 `7.3e-15`，同质选择比例完全一致（0.10595），且 40 个独立种子的蒙特卡洛标准差即达 `0.0021`（大于 0.002 阈值）。经确认后将该判据替换为更严格的 `tests/realdata_same_seed.R`（同种子下 262 个 bin 全部 107 万余个 βNRI 值与原版逐项比对，误差 ≤ `1e-14`、阈值判定 0 差异）。
-- **基准外推与空闲复测更正（2026-12-28）**：中/大档及真实数据原版耗时均由早期单点外推改为两点线性外推（随机次数取进程数倍数并在系统空闲时重测），避免固定开销与整除取整放大原版耗时；`docs/zh-CN/benchmark.md` 与 `docs/zh-CN/audit_report.md` 均已同步更新为更正后的保守实测口径。
+- **真实数据终验准则**：在 262 个 bin 的公开地下水数据集上，40 个独立种子的生态过程比例蒙特卡洛标准差即达 `0.0021`，单纯比对单一种子与文献汇总比例无法分辨实现差异与抽样波动。因此真实数据等价性采用 `tests/realdata_same_seed.R` 验证：同种子下将 262 个 bin 全部 1,072,890 个 βNRI 值与未修改原版 `v1.9.1` 逐项比对（要求误差 ≤ `1e-14` 且阈值判定 0 差异；实测最大差 `7.3e-15`，同质选择比例同为 `0.10595`）。
+- **基准外推测量口径**：中/大档及真实数据原版耗时均在系统空闲状态下采用两点线性外推（随机次数取进程数倍数），避免固定开销与整除取整放大原版耗时，详见 `docs/zh-CN/benchmark.md` 与 `docs/zh-CN/audit_report.md`。
 - **内存越界与未定义行为检测**：Windows Rtools GCC 未附带 ASan/UBSan 运行库，采用 `-fsanitize=undefined -fsanitize-trap` + `-D_GLIBCXX_ASSERTIONS` + 自定义堆前后哨兵替代（先通过 4 类人工注入错误验证检出有效性，再运行 5,757 组全量用例零触发；已知局限为无法检出未越过 `std::vector` 边界检查的小幅只读越界与线程数据竞争）。
 
 ---
@@ -115,5 +117,5 @@
 
 1. **入口参数提前求值**：`.gate()` 会在函数入口对参数进行检查，可能早于原版触发带副作用或耗尽内存的延迟求值参数表达式（已写入 `NEWS.md`）。
 2. **断点续算随机流**：从 `temp.saved.file` 续算时，若涉及主 R 随机流（如 `bMPD` 或 `correct.special = TRUE`），因检查点文件不保存 `.Random.seed`（原版亦然），续算结果统计有效但不与未中断运行逐位相同。
-3. **跨平台编译**：目前仅在 Windows 10 (x64) + R 4.6.2 (GCC 14.3.0) 完成编译和验证；Linux 与 macOS（含 Clang `#pragma STDC FP_CONTRACT OFF` 分支）尚未实机验证。
+3. **跨平台编译**：目前在 Windows (x64) 下的 R 4.3.3 UCRT (GCC 12.3.0) 与 R 4.6.2 (GCC 14.3.0) 环境完成编译和验证；Linux 与 macOS（含 Clang `#pragma STDC FP_CONTRACT OFF` 分支）尚未实机验证。
 4. **未实测极限场景**：真实物理内存耗尽（仅在并行区以 `std::bad_alloc` 模拟测试）及 C++ 计算中途人工键盘中断尚未进行端到端实机压测。

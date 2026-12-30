@@ -36,8 +36,12 @@ void pair_dist(const Rows &x, int N, const double *D, int S, bool mntd, bool exc
   full.assign((size_t)N * N, 0.0);   // full[k*N+i] = r(i,k)
   for (int b0 = 0; b0 < N; b0 += BL) {
     const int nb = std::min(BL, N - b0);
+    int single_sp[BL];
+    bool any_single = false;
     for (int b = 0; b < nb; b++) {
       const int i = b0 + b; const size_t p0 = x.ptr[i], p1 = x.ptr[i + 1];
+      single_sp[b] = (mntd && excl && (p1 - p0 == 1)) ? x.pos[p0] : -1;
+      if (single_sp[b] >= 0) any_single = true;
       double *t = &tmp[(size_t)S * b];
       if (p0 == p1) { std::fill(t, t + S, 0.0); continue; }
       if (!mntd) {
@@ -78,9 +82,24 @@ void pair_dist(const Rows &x, int N, const double *D, int S, bool mntd, bool exc
     for (int k = 0; k < N; k++) {
       double acc[BL];
       for (int b = 0; b < BL; b++) acc[b] = 0.0;
-      for (size_t p = x.ptr[k]; p < x.ptr[k + 1]; p++) {
-        const double *u = &tr[(size_t)x.pos[p] * BL]; const double w = x.w[p];
-        for (int b = 0; b < BL; b++) acc[b] += u[b] * w;
+      if (!any_single) {
+        for (size_t p = x.ptr[k]; p < x.ptr[k + 1]; p++) {
+          const double *u = &tr[(size_t)x.pos[p] * BL]; const double w = x.w[p];
+          for (int b = 0; b < BL; b++) acc[b] += u[b] * w;
+        }
+      } else {
+        // When excl = true and sample i has a single species s0, comt[i, s0] = +Inf.
+        // In R's dense matprod (comt %*% t(w)), (+Inf) * 0 = NaN whenever sample k lacks s0.
+        uint32_t hit = 0;
+        for (size_t p = x.ptr[k]; p < x.ptr[k + 1]; p++) {
+          const int sp = x.pos[p];
+          const double *u = &tr[(size_t)sp * BL]; const double w = x.w[p];
+          for (int b = 0; b < nb; b++) {
+            if (single_sp[b] == sp) hit |= (1u << b);
+            acc[b] += u[b] * w;
+          }
+        }
+        for (int b = 0; b < nb; b++) if (single_sp[b] >= 0 && !(hit & (1u << b))) acc[b] = R_NaN;
       }
       std::memcpy(&full[(size_t)k * N + b0], acc, sizeof(double) * nb);
     }

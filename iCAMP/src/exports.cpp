@@ -52,9 +52,13 @@ bool want_knn(const DistMat &D, double nnz, int N, int &K) {
 
 SEXP pack(const Accum &ac, bool keep, SEXP obs, SEXP rnd) {
   const size_t np = ac.np;
-  IntegerVector gt(ac.gt.begin(), ac.gt.end()), lt(ac.lt.begin(), ac.lt.end());
+  IntegerVector gt(np), lt(np);
   LogicalVector zero(np);
-  for (size_t p = 0; p < np; p++) zero[p] = ac.rand > 1 && ac.constant(p);
+  for (size_t p = 0; p < np; p++) {
+    if (ac.has_nan(p)) { gt[p] = NA_INTEGER; lt[p] = NA_INTEGER; }
+    else { gt[p] = ac.gt[p]; lt[p] = ac.lt[p]; }
+    zero[p] = ac.rand > 1 && ac.constant(p);
+  }
   List out = List::create(_["obs"] = obs, _["gt"] = gt, _["lt"] = lt, _["zero"] = zero,
                           _["rand"] = keep ? rnd : R_NilValue, _["nrand"] = ac.rand);
   if (ac.moments) {
@@ -202,7 +206,7 @@ SEXP within_null_cpp(NumericMatrix w, NumericMatrix D, IntegerMatrix perm, bool 
 // usum: length 0 if unit.sum is NULL
 // [[Rcpp::export(name=".across_null_cpp")]]
 List across_null_cpp(NumericMatrix com, List bins, List Ds, IntegerMatrix perm, NumericVector usum,
-                     bool mntd, bool weighted, bool moments, bool keep, int nthread) {
+                     bool mntd, bool weighted, bool exclude, bool moments, bool keep, int nthread) {
   const int N = com.nrow(), P = com.ncol(), R = perm.nrow(), B = bins.size();
   if (perm.ncol() != P) stop("dimensions do not match.");
   const size_t np = n_pairs(N);
@@ -258,9 +262,9 @@ List across_null_cpp(NumericMatrix com, List bins, List Ds, IntegerMatrix perm, 
   auto one = [&](int u, int inner, bool top) {
     Rows r; std::vector<double> dn; PairWork wk;
     fill(u, -1, r, dn);
-    pair_dist(r, N, dm[u]->p, dm[u]->S, mntd, false, nullptr, ud ? dn.data() : nullptr, wk, op[u]);
+    pair_dist(r, N, dm[u]->p, dm[u]->S, mntd, exclude, nullptr, ud ? dn.data() : nullptr, wk, op[u]);
     ac[u].init(np, R, moments, op[u]);
-    run_bin(N, R, dm[u]->p, dm[u]->S, mntd, false, nullptr, ud,
+    run_bin(N, R, dm[u]->p, dm[u]->S, mntd, exclude, nullptr, ud,
             [&, u](int it, Rows &rr, std::vector<double> &d) { fill(u, it, rr, d); }, ac[u], rp[u], inner, top);
   };
   std::vector<int> ord, small;
@@ -318,36 +322,59 @@ NumericMatrix single_null_cpp(NumericMatrix w, NumericMatrix D, IntegerMatrix pe
   return out;
 }
 
-// Bray-Curtis null model. com: samples x species; bin (0-based, -1 = none) and pos of each species;
-// nbin, npos: the same for the species of the random communities; prob_sp, prob_ab: their weights, one
-// column per metacommunity; group: 0-based metacommunity of each sample
+// Bray-Curtis null model. com: samples x species; obins / nbins: 1-based column indices in each bin
+// for observed and random communities (supports species appearing in multiple bins or repeated within a bin);
+// prob_sp, prob_ab: sampling weights, one column per metacommunity; group: 0-based metacommunity of each sample
 // metric 0: manhattan(x/unit.sum)/2, 1: bray on counts, 2: bray on x/rowSums(x),
 // 3: bray on x/(sum of x in the bin)
 // samples: 1-based subset of samples to compare; inject: random communities given by the tests
 // [[Rcpp::export(name=".rc_null_cpp")]]
-List rc_null_cpp(NumericMatrix com, IntegerVector bin, IntegerVector pos, IntegerVector nbin, IntegerVector npos,
-                 IntegerVector binsize, NumericVector usum, int metric, NumericMatrix prob_sp, NumericMatrix prob_ab,
-                 IntegerVector group, IntegerVector Si, NumericVector Ni,
-                 bool dirichlet, bool plus1, int rand, NumericVector seed, bool moments, bool keep,
-                 IntegerVector samples, int nthread, Nullable<List> inject) {
-  const int P0 = com.ncol(), P = nbin.size(), N0 = com.nrow(), N = samples.size(), B = binsize.size(), G = prob_sp.ncol();
-  if (bin.size() != P0 || pos.size() != P0 || npos.size() != P || prob_sp.nrow() != P || prob_ab.nrow() != P || prob_ab.ncol() != G ||
+List rc_null_cpp(NumericMatrix com, List obins, List nbins, NumericVector usum, int metric,
+                 NumericMatrix prob_sp, NumericMatrix prob_ab, IntegerVector group, IntegerVector Si,
+                 NumericVector Ni, bool dirichlet, bool plus1, int rand, NumericVector seed,
+                 bool moments, bool keep, IntegerVector samples, int nthread, Nullable<List> inject) {
+  const int P0 = com.ncol(), P = prob_sp.nrow(), N0 = com.nrow(), N = samples.size(), B = obins.size(), G = prob_sp.ncol();
+  if (nbins.size() != B || prob_ab.nrow() != P || prob_ab.ncol() != G ||
       group.size() != N0 || Si.size() != N0 || Ni.size() != N0) stop("dimensions do not match.");
   for (int g : group) if (g < 0 || g >= G) stop("wrong metacommunity.");
   const size_t np = n_pairs(N);
   const int nt = n_threads(nthread);
-  std::vector<int> off(B + 1, 0), orank(P0), nrank(P);
-  for (int u = 0; u < B; u++) off[u + 1] = off[u] + binsize[u];
+  std::vector<int> off(B + 1, 0);
+  std::vector<std::vector<int>> ob(B), nb(B);
+  for (int u = 0; u < B; u++) {
+    IntegerVector oi = obins[u], ni = nbins[u];
+    ob[u].resize(oi.size());
+    for (int k = 0; k < oi.size(); k++) {
+      if (oi[k] == NA_INTEGER || oi[k] < 1 || oi[k] > P0) stop("wrong bin index.");
+      ob[u][k] = oi[k] - 1;
+    }
+    nb[u].resize(ni.size());
+    for (int k = 0; k < ni.size(); k++) {
+      if (ni[k] == NA_INTEGER || ni[k] < 1 || ni[k] > P) stop("wrong bin index.");
+      nb[u][k] = ni[k] - 1;
+    }
+    off[u + 1] = off[u] + std::max((int)ob[u].size(), (int)nb[u].size());
+  }
   const int T = off[B];
-  for (int j = 0; j < P0; j++) orank[j] = bin[j] < 0 ? -1 : off[bin[j]] + pos[j];
-  for (int j = 0; j < P; j++) nrank[j] = nbin[j] < 0 ? -1 : off[nbin[j]] + npos[j];
+  // CSR reverse map: species j -> all ranks off[u] + k where species j appears
+  auto build_csr = [&](int nsp, const std::vector<std::vector<int>> &bs, std::vector<int> &ptr, std::vector<int> &lst) {
+    ptr.assign(nsp + 1, 0);
+    for (int u = 0; u < B; u++) for (int j : bs[u]) ptr[j + 1]++;
+    for (int j = 0; j < nsp; j++) ptr[j + 1] += ptr[j];
+    lst.resize(ptr[nsp]);
+    std::vector<int> cur(ptr.begin(), ptr.end() - 1);
+    for (int u = 0; u < B; u++) for (int k = 0; k < (int)bs[u].size(); k++) lst[cur[bs[u][k]]++] = off[u] + k;
+  };
+  std::vector<int> orank_ptr, orank_lst, nrank_ptr, nrank_lst;
+  build_csr(P0, ob, orank_ptr, orank_lst);
+  build_csr(P, nb, nrank_ptr, nrank_lst);
   std::vector<int> r2b(T);
   for (int u = 0; u < B; u++) for (int r = off[u]; r < off[u + 1]; r++) r2b[r] = u;
 
   struct Com { std::vector<int> r, ptr; std::vector<double> w; };   // species of a sample, by bin and position
   struct Tmp { std::vector<uint64_t> bits; std::vector<double> val; ComSampler::Work wk; };
   // values of species ids -> sorted by rank and scaled
-  auto store = [&](const std::vector<int> &rank, const std::vector<int> &ids, const double *cnt, int i, Tmp &t, Com &c) {
+  auto store = [&](const std::vector<int> &rptr, const std::vector<int> &rlst, const std::vector<int> &ids, const double *cnt, int i, Tmp &t, Com &c) {
     if (t.val.empty()) { t.val.assign(T, 0.0); t.bits.assign(T / 64 + 1, 0); }
     double sc = 1;
     if (metric == 0) sc = usum[i];
@@ -359,7 +386,15 @@ List rc_null_cpp(NumericMatrix com, IntegerVector bin, IntegerVector pos, Intege
     }
     c.r.clear(); c.w.clear(); c.ptr.assign(B + 1, 0);
     if (sc == 0) return;
-    for (int j : ids) { int r = rank[j]; if (r >= 0 && cnt[j] != 0) { t.bits[r >> 6] |= 1ULL << (r & 63); t.val[r] = cnt[j]; } }
+    for (int j : ids) {
+      const double v = cnt[j];
+      if (v == 0) continue;
+      for (int q = rptr[j]; q < rptr[j + 1]; q++) {
+        const int r = rlst[q];
+        t.bits[r >> 6] |= 1ULL << (r & 63);
+        t.val[r] = v;
+      }
+    }
     for (size_t k = 0; k < t.bits.size(); k++) {
       uint64_t m = t.bits[k]; t.bits[k] = 0;
       while (m) {
@@ -420,7 +455,7 @@ List rc_null_cpp(NumericMatrix com, IntegerVector bin, IntegerVector pos, Intege
     for (int s = 0; s < N; s++) {
       int i = samples[s] - 1; ids.clear();
       for (int j = 0; j < P0; j++) { cnt[j] = com(i, j); if (cnt[j] != 0) ids.push_back(j); }
-      store(orank, ids, cnt.data(), i, t, obsc[s]);
+      store(orank_ptr, orank_lst, ids, cnt.data(), i, t, obsc[s]);
     } }
   std::vector<Accum> ac(B);
   List obsl(B), rndl(B);
@@ -472,11 +507,11 @@ List rc_null_cpp(NumericMatrix com, IntegerVector bin, IntegerVector pos, Intege
           const NumericMatrix &m = inj[it]; const double *mx = m.begin(); const size_t nr = m.nrow();
           cnt.resize(P); ids.clear();
           for (int j = 0; j < P; j++) { cnt[j] = mx[i + nr * j]; if (cnt[j] != 0) ids.push_back(j); }
-          store(nrank, ids, cnt.data(), i, t, cm[q]);
+          store(nrank_ptr, nrank_lst, ids, cnt.data(), i, t, cm[q]);
         } else {
           Rng g(sd, it, i);
           cs[group[i]].draw(g, Si[i], Ni[i], t.wk);
-          store(nrank, t.wk.ids, t.wk.cnt.data(), i, t, cm[q]);
+          store(nrank_ptr, nrank_lst, t.wk.ids, t.wk.cnt.data(), i, t, cm[q]);
         }
       });
 #pragma omp for schedule(dynamic, 1)

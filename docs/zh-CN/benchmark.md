@@ -2,7 +2,7 @@
 
 [English](../benchmark.md) | **简体中文**
 
-本报告对比官方原版 **`iCAMP 1.9.1`** 与 C++ 重写版 **`iCAMP 1.9.1.9001`** 在不同数据规模下的计算耗时与内存峰值。全部基准数据均由脚本 `tests/lib/bench_report.R` 从自动化验证报告 `tests/reports/20261228-035300` 的原始 CSV 表格自动汇总生成（未经人工抄录），完整软硬件环境见同目录下的 `manifest.json`。
+本报告对比官方原版 **`iCAMP 1.9.1`** 与 C++ 重写版 **`iCAMP 1.9.1.9002`** 在不同数据规模下的计算耗时与内存峰值。全部基准数据均由脚本 `tests/lib/bench_report.R` 从自动化验证报告 `tests/reports/20261228-035300` 的原始 CSV 表格自动汇总生成（未经人工抄录），完整软硬件环境见同目录下的 `manifest.json`。
 
 ---
 
@@ -10,7 +10,7 @@
 
 以下模拟基准均设定 `rand = 1,000`。
 
-| 规模档次 | 目标函数 | 原版 `v1.9.1` | C++ 重写版 `v1.9.1.9001` | 加速倍数 | 并行规模（进程 / 线程） |
+| 规模档次 | 目标函数 | 原版 `v1.9.1` | C++ 重写版 `v1.9.1.9002` | 加速倍数 | 并行规模（进程 / 线程） |
 |---|---|---:|---:|---:|---:|
 | 小档：24 样本 × 100 物种 | `icamp.big` | 2.5 分钟（150.32 s） | **0.69 秒** | **220×** | 4 |
 | 小档：24 样本 × 100 物种 | `icamp.cm` | 2.5 分钟（150.65 s） | **0.67 秒** | **227×** | 4 |
@@ -83,3 +83,23 @@
 | 原版 | 大 | `RC.bin.bigc`（全部 201 bins） | 0 | 60.83 | 中止报错：`vector memory limit of 4.9 Gb reached` | 0% / 8.0 GB |
 | 新版 | 大 | `pdist.big` | 0 | 2.53 | 完整实测 | 0% / 8.0 GB |
 | 新版 | 大 | `icamp.big`（`rand = 1000`） | 0 | 1,306.58 | 完整实测 | 0% / 8.0 GB |
+
+---
+
+## 6. 可选扩展开关性能实测
+
+以下测试在 **R 4.3.3 UCRT + Rtools43（GCC 12.3.0，4 进程 / 4 线程）** 环境下实测，对比未修改官方原版 `iCAMP v1.9.1` 与开启 `options(iCAMP.cpp.taxo = TRUE)` / `options(iCAMP.cpp.edge = TRUE)` 后的 `iCAMP 1.9.1.9002`（模拟数据，`rand = 200`）：
+
+| 测试场景与开关 | 原版 `v1.9.1` | 扩展 C++ 版 `v1.9.1.9002` | 加速倍数 |
+|---|---:|---:|---:|
+| `RC.pc`（40 × 400，`jaccard`，`iCAMP.cpp.taxo = TRUE`） | 5.26 s | **0.140 s** | **37.6×** |
+| `RC.pc`（40 × 400，`hellinger` + `euclidean`，`iCAMP.cpp.taxo = TRUE`） | 5.73 s | **0.170 s** | **33.7×** |
+| `RC.pc`（40 × 400，`log` base 2 + `bray`，`iCAMP.cpp.taxo = TRUE`） | 6.42 s | **0.190 s** | **33.8×** |
+| `RC.pc`（40 × 400，自定义 `function(x) log1p(x)` + `bray`，`iCAMP.cpp.taxo = TRUE`） | 6.69 s | **0.270 s** | **24.8×** |
+| `RC.bin.bigc`（40 × 400，16 bins，`jaccard`，`iCAMP.cpp.taxo = TRUE`） | 6.97 s | **0.180 s** | **38.7×** |
+| `RC.bin.bigc`（40 × 400，16 bins，`hellinger` + `euclidean`，`iCAMP.cpp.taxo = TRUE`） | 6.93 s | **0.170 s** | **40.8×** |
+| `RC.bin.bigc`（40 × 400，16 重叠 bins / 重复 `sp.bin`，`iCAMP.cpp.edge = TRUE`） | 6.57 s | **0.140 s** | **46.9×** |
+| `RC.bin.bigc`（40 × 400，16 bins，`table()` 输入，`iCAMP.cpp.edge = TRUE`） | 8.69 s | **0.190 s** | **45.7×** |
+| `bNTIn.p`（40 × 120，含单物种样本 + `exclude.consp = TRUE`，`iCAMP.cpp.edge = TRUE`） | 19.91 s | **0.030 s** | **663.7×** |
+
+在公开地下水数据子集（**91 样本 × 前 500 丰度 OTU，20 bins，`rand = 50`，4 线程**）上，开启 `iCAMP.cpp.taxo = TRUE` 后 `RC.bin.bigc` 仅需 **0.34 秒**（`jaccard`，观测值最大差 `0`）与 **0.38 秒**（`hellinger` + `euclidean`，观测值最大差 `1.11e-16`）。

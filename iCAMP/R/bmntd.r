@@ -14,7 +14,7 @@ bmntd<-function(comm, pd, abundance.weighted = TRUE,
   w <- NULL
   if (!time.output && !anyNA(n1) && is.matrix(d) && nrow(cm) > 1 && ncol(cm) > 1 && !is.null(rownames(cm)) &&
       identical(dim(d), c(ncol(cm), ncol(cm))) && .good(cm) && .good(d) && .good_ratio(cm, unit.sum) && .good_unit(unit.sum, nrow(cm)) &&
-      !(exclude.conspecifics && any(n1 == 1)) && (abundance.weighted || sum(n1 == 0) < 2))
+      !(exclude.conspecifics && any(n1 == 1) && !.cpp_edge()) && (abundance.weighted || sum(n1 == 0) < 2))
     w <- .phylo_weights(cm, "bMNTD", abundance.weighted, unit.sum)
   if (is.null(w) || !.good(w)) {
     return(.v191_bmntd(comm = comm0, pd = pd0, abundance.weighted = abundance.weighted, exclude.conspecifics = exclude.conspecifics, time.output = time.output, unit.sum = unit.sum, spname.check = spname.check, silent = silent))

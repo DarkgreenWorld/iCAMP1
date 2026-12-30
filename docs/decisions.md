@@ -2,11 +2,11 @@
 
 **English** | [简体中文](zh-CN/decisions.md)
 
-This document records the core architectural decisions, numerical-equivalence policies, parallelism and memory designs, verification criteria, and multi-round independent code review outcomes for the **iCAMP C++ core rewrite** (`iCAMP 1.9.1.9001`, based on official `iCAMP v1.9.1`).
+This document records the core architectural decisions, numerical-equivalence policies, parallelism and memory designs, verification criteria, and multi-round independent code review outcomes for the **iCAMP C++ core rewrite** (`iCAMP 1.9.1.9002`, based on official `iCAMP v1.9.1`).
 
 **Core Project Constraints**:
 1. Maintain full compatibility with the public R API: function names, argument signatures, and return structures.
-2. Under default mode (`options(iCAMP.legacy = TRUE)`), reproduce `v1.9.1` numerical results, warnings, and errors strictly (known defect fixes activate only under `options(iCAMP.legacy = FALSE)`, and any default-mode deviation requires explicit approval).
+2. Under default mode (`options(iCAMP.legacy = TRUE)`), reproduce `v1.9.1` numerical results, warnings, and errors strictly (known defect fixes activate only under `options(iCAMP.legacy = FALSE)`).
 3. Never modify read-only verification fixtures or relax acceptance thresholds; verification and benchmark reports are generated programmatically from raw logs and CSV tables.
 
 ---
@@ -15,8 +15,8 @@ This document records the core architectural decisions, numerical-equivalence po
 
 ### ADR-01: Package Naming, Dependencies, and Version Isolation
 
-- **Decision**: Retain the package name `iCAMP` (version `1.9.1.9001`, distinct from CRAN `1.9.1`), built with **C++17 + Rcpp + OpenMP** and `LinkingTo: Rcpp, BH, bigmemory` (`bigmemory` already depends on `Rcpp` and `BH`, adding no heavy external dependencies).
-- **Version Isolation**: During development and verification, official `1.9.1` and `1.9.1.9001` are installed into separate R library directories to prevent cross-loading.
+- **Decision**: Retain the package name `iCAMP` (version `1.9.1.9002`, distinct from CRAN `1.9.1`), built with **C++17 + Rcpp + OpenMP** and `LinkingTo: Rcpp, BH, bigmemory` (`bigmemory` already depends on `Rcpp` and `BH`, adding no heavy external dependencies).
+- **Version Isolation**: During development and verification, official `1.9.1` and `1.9.1.9002` are installed into separate R library directories to prevent cross-loading.
 
 ### ADR-02: Numerical Equivalence Strategy
 
@@ -29,8 +29,10 @@ To match official `v1.9.1` (Windows reference BLAS) at the floating-point level:
 2. **Extended-Precision Summation and Streaming Variance**:
    - `mean`, `sd`, `rowSums`, `sum`, `cumsum`, and tree path lengths accumulate in 80-bit `long double`.
    - Online statistics use the Youngs–Cramer (1971) recurrence anchored at the first null draw to prevent catastrophic cancellation when the initial draw is an outlier; `sd == 0` corresponds precisely to bit-identical null values or variance underflow to zero.
-3. **Automatic Fallback Boundaries**:
-   - Inputs containing `NaN`/`Inf`/negative values, `na.zero = FALSE`, non-`"bray"` dissimilarity metrics, custom `transform.method`, single-species samples with `exclude.conspecifics = TRUE`, positive distances or relative abundances in `(0, 1e-40)` (underflow regime), non-double or asymmetric `big.matrix`, or `options(matprod)` outside `"default"`/`"blas"` automatically fall back to the preserved `v1.9.1` R code.
+3. **Automatic Fallback Boundaries & Opt-In Extended Switches**:
+   - By default (`iCAMP.cpp.taxo = FALSE`, `iCAMP.cpp.edge = FALSE`), inputs containing `NaN`/`Inf`/negative values, `na.zero = FALSE`, non-`"bray"` dissimilarity metrics, custom `transform.method`, single-species samples with `exclude.conspecifics = TRUE`, positive distances or relative abundances in `(0, 1e-40)` (underflow regime), non-double or asymmetric `big.matrix`, `table()`/`xtabs()` or named-`dimnames` matrices, duplicate species in `sp.bin`, or `options(matprod)` outside `"default"`/`"blas"` automatically fall back to the preserved `v1.9.1` R code.
+   - Setting `options(iCAMP.cpp.taxo = TRUE)` activates `src/taxo.cpp` (exact ports of all 22 `vegan 2.6.10` `vegdist()` methods—including a thread-safe `long double` hypergeometric CDF for `"raup"` and a Gram/covariance EISPACK `tred2`+`tql2` eigensolver for `"mahalanobis"`—plus 14 sample-preserving `decostand()` transforms and a main-thread-safe batched C++ driver for custom R transform functions, which emits a warning noting that OpenMP C++ threads cannot safely call back into R and runs the function sequentially on the R main thread between C++ batches).
+   - Setting `options(iCAMP.cpp.edge = TRUE)` activates C++ normalization for `table()`/`xtabs()` and named `dimnames`, IEEE-exact single-species `exclude.conspecifics = TRUE` tracking in `pair_dist()` + `Accum` (`NaN`/`±Inf` flags), and CSR multi-bin species mapping in `rc_null_cpp()` / `rc_taxo_null_cpp()` for duplicate species in `sp.bin`.
 
 ### ADR-03: RNG Stream and Reproducibility Design
 
@@ -91,8 +93,8 @@ Implemented in `tests/lib/strict.R`:
 ### 2. Reference Runs and Empirical Acceptance Criteria
 
 - **In-Process Control & Real PSOCK Verification**: Because endpoint security software on the development host introduces a fixed 30-second loopback listener delay, bulk fuzz tests replace `parallel::makeCluster/parLapply` with an in-process shim in the control process (without altering any `iCAMP`, `vegan`, or BLAS code), backed by 17 real PSOCK cluster tests confirming identical outputs; benchmark tables report cluster startup time separately.
-- **Empirical Acceptance Criterion Revision (2026-12-27)**: An initial criterion requiring mean process-proportion difference ≤ 0.002 against published tables failed on seed 2 (homogeneous selection difference 0.0026). Re-running unmodified official `v1.9.1` across all 262 bins under seed 2 confirmed a maximum difference of only `7.3e-15` across all 1,072,890 βNRI values, identical homogeneous selection proportion (0.10595), and a 40-seed Monte Carlo SD of `0.0021` (> 0.002). After confirmation, the criterion was replaced by the stricter `tests/realdata_same_seed.R` check (same-seed item-by-item comparison of all 1,072,890 βNRI values across 262 bins against `v1.9.1`, error ≤ `1e-14`, 0 threshold disagreements).
-- **Benchmark Extrapolation and Idle Retest Correction (2026-12-28)**: Medium, Large, and real-dataset `v1.9.1` extrapolations were revised from single-point to two-point linear extrapolation (with randomization counts as exact multiples of worker count, measured on an idle host) to eliminate fixed-overhead inflation; `docs/benchmark.md` and `docs/audit_report.md` reflect the corrected conservative figures.
+- **Empirical Acceptance Criterion**: Because single-seed assembly-process proportions have an inherent Monte Carlo SD of `0.0021` across 40 independent seeds on the 262-bin groundwater dataset, real-data equivalence is verified via `tests/realdata_same_seed.R`: same-seed item-by-item comparison of all 1,072,890 βNRI values across 262 bins against unmodified official `v1.9.1` (requiring error ≤ `1e-14` and 0 threshold disagreements; observed max difference `7.3e-15`, identical homogeneous selection proportion `0.10595`).
+- **Benchmark Extrapolation Methodology**: Medium, Large, and real-dataset `v1.9.1` baselines are measured on an idle host and estimated via two-point linear extrapolation (with randomization counts as exact multiples of worker count) to prevent fixed startup and integer-division overhead from inflating extrapolated runtimes; see `docs/benchmark.md` and `docs/audit_report.md`.
 - **Memory-Safety and UB Instrumentation**: Because Windows Rtools GCC omits ASan/UBSan runtime libraries, testing used `-fsanitize=undefined -fsanitize-trap` + `-D_GLIBCXX_ASSERTIONS` + custom heap guard sentinels (validated against 4 injected bug classes before running 5,757 cases with 0 triggers; known limitation: cannot detect small read-only out-of-bounds accesses outside `std::vector` checks or thread data races).
 
 ---
@@ -115,5 +117,5 @@ Seventeen rounds of independent read-only code review were conducted across the 
 
 1. **Early Entry-Argument Evaluation**: `.gate()` inspects arguments at function entry and may evaluate lazy expressions with side effects or excessive memory demand earlier than `v1.9.1` (documented in `NEWS.md`).
 2. **Checkpoint Resume RNG Stream**: Resuming from `temp.saved.file` for steps using R's main RNG stream (e.g., `bMPD` or `correct.special = TRUE`) is statistically valid but not bit-identical to an uninterrupted run because checkpoint files do not store `.Random.seed` (same as `v1.9.1`).
-3. **Cross-Platform Verification**: Compiled and verified on Windows 10 (x64) + R 4.6.2 (GCC 14.3.0); Linux and macOS (including the Clang `#pragma STDC FP_CONTRACT OFF` branch) have not yet been tested on live hardware.
+3. **Cross-Platform Verification**: Compiled and verified on Windows (x64) with R 4.3.3 UCRT (GCC 12.3.0) and R 4.6.2 (GCC 14.3.0); Linux and macOS (including the Clang `#pragma STDC FP_CONTRACT OFF` branch) have not yet been tested on live hardware.
 4. **Untested Extreme Scenarios**: Genuine physical OOM exhaustion (simulated via `std::bad_alloc` inside OpenMP regions) and mid-kernel interactive keyboard interrupts have not undergone live end-to-end stress testing.

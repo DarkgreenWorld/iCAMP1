@@ -2,7 +2,7 @@ Package: iCAMP
 Type: Package
 Title: Infer Community Assembly Mechanisms by Phylogenetic-Bin-Based
         Null Model Analysis
-Version: 1.9.1.9001
+Version: 1.9.1.9002
 Authors@R: person(given = "Daliang", family = "Ning", role = c("aut", "cre"), email = "ningdaliang@ou.edu")
 Imports:
         Rcpp,vegan,parallel,permute,ape,bigmemory,nortest,minpack.lm,Hmisc,stats4,DirichletReg,data.table

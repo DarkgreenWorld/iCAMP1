@@ -20,11 +20,12 @@ RC.pc<-function(comm,rand=1000,na.zero=TRUE,nworker=4,
   p <- if (.good(cm) && .good_unit(unit.sum, nrow(com))) .std_prob(com, comm, unit.sum, meta.ab)
   # with meta.ab, v1.9.1 does not drop the species absent from comm
   if (!is.null(meta.ab) && !.legacy() && !is.null(p)) p <- p[which(colSums(cm) > 0)]
-  if (is.null(p) || !.rc_fast_ok(com, unit.sum, p, na.zero, taxo.metric, transform.method, dirichlet))
+  if (is.null(p) || !.rc_fast_ok(com, unit.sum, p, na.zero, taxo.metric, transform.method, dirichlet, logbase))
     return(.again(.v191_RC.pc(comm = comm, rand = rand, na.zero = na.zero, nworker = nworker, memory.G = memory.G, weighted = weighted, unit.sum = unit.sum, meta.ab = meta.ab, sig.index = sig.index, detail.null = detail.null, output.bray = output.bray, silent = silent, taxo.metric = taxo.metric, transform.method = transform.method, logbase = logbase, dirichlet = dirichlet)))
-  .empty_warning(com, unit.sum)
+  if (identical(taxo.metric, "bray") && is.null(transform.method)) .empty_warning(com, unit.sum)
   if (!silent) message("Now randomizing ", taxo.metric, ". Begin at ", date(), ".")
-  r <- .rc_core(com, list(seq_len(ncol(com))), rand, nworker, unit.sum, p, sig.index, detail.null, dirichlet, TRUE)[[1]]
+  r <- .rc_core(com, list(seq_len(ncol(com))), rand, nworker, unit.sum, p, sig.index, detail.null, dirichlet, TRUE,
+                taxo.metric = taxo.metric, transform.method = transform.method, logbase = logbase, na.zero = na.zero)[[1]]
   nm <- rownames(com); if (is.null(nm)) nm <- as.character(seq_len(nrow(com)))
   out <- list(index = .index_matrix(r, sig.index, nm, TRUE), sig.index = sig.index)
   if (output.bray) out <- c(out, list(BC.obs = .sym_cpp(r$obs, nrow(com), 0, nm)))

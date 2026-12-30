@@ -23,7 +23,7 @@ bNTI.big.cm<-function(comm, meta.group=NULL, meta.spool=NULL, pd.desc="pd.desc",
   if (ok) {
     cm <- m$comm; id <- match(colnames(cm), pd.spname)
     ok <- nrow(cm) > 1 && ncol(cm) > 1 && .std_unit(unit.sum) && .good_unit(unit.sum, nrow(cm)) && !(!is.null(unit.sum) && any(unit.sum == 0)) && .good_ratio(cm, unit.sum) && all(rowSums(cm) > 0) &&
-      !anyNA(id) && !(exclude.consp && any(rowSums(cm > 0) == 1)) && !(.legacy() && output.dtail && nrow(cm) == 2)      # v1.9.1 stops on these
+      !anyNA(id) && !(exclude.consp && any(rowSums(cm > 0) == 1) && !.cpp_edge()) && !(.legacy() && output.dtail && nrow(cm) == 2)      # v1.9.1 stops on these
   }
   if (ok) { pd <- .cm_big(list(pd.desc = pd.desc, pd.wd = pd.wd, pd.spname = pd.spname), m, union(colnames(cm), m$spall), nworker); ok <- !is.null(pd) }
   if (!ok && !.legacy() && !is.null(m)) meta.spool <- m$spool
@@ -34,8 +34,12 @@ bNTI.big.cm<-function(comm, meta.group=NULL, meta.spool=NULL, pd.desc="pd.desc",
                 rand, !RC || output.dtail, output.dtail, nworker)[[1]]
   nm <- rownames(cm)
   rc.res <- NA
+  obs_m <- if (output.dtail || anyNA(r$obs)) .sym_cpp(r$obs, length(nm), 0, nm) else NULL
   if (RC) rc.res <- .index_matrix(r, "RC", nm)
-  if (!RC || output.dtail) bNTI <- .na0(.index_matrix(r, "SES", nm))
+  if (!RC || output.dtail) {
+    bNTI <- .na0(.index_matrix(r, "SES", nm))
+    if (!is.null(obs_m)) bNTI[is.na(obs_m)] <- NA
+  }
   if (!output.dtail) return(if (RC) rc.res else bNTI)
-  list(bNTI = bNTI, RC.bMNTD = rc.res, bMNTD = .sym_cpp(r$obs, length(nm), 0, nm), bMNTD.rand = .rand_table(nm, r$rand))
+  list(bNTI = bNTI, RC.bMNTD = rc.res, bMNTD = obs_m, bMNTD.rand = .rand_table(nm, r$rand))
 }
